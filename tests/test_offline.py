@@ -103,6 +103,7 @@ def run() -> None:
             src = ROOT / item
             (shutil.copytree if src.is_dir() else shutil.copy2)(src, tmp / item)
         cfg = load_config(tmp)
+        cfg.staatsblad["aan"] = True  # standaard uit; de code blijft wel getest
 
         # 1 ── KBO-bestand lezen
         zip_path = make_fake_kbo.build(tmp / "KboOpenData_9999_2026_12_12_Full.zip")

@@ -292,7 +292,9 @@ def run_scan(root: Path, cfg, parts: set[str]) -> dict:
         else:
             log.info("KBO overgeslagen: %s", how)
 
-    if "staatsblad" in parts and cfg.staatsblad.get("aan", True):
+    if "staatsblad" in parts and not cfg.staatsblad.get("aan", False):
+        notes["staatsblad"] = "uitgeschakeld (de KBO is de officiële bron)"
+    if "staatsblad" in parts and cfg.staatsblad.get("aan", False):
         leads, sstats = staatsblad.collect(session, state, cfg)
         stats["nieuw_staatsblad"] = merge(state, leads, today_s)
         notes["staatsblad"] = (f"{sstats['dagen']} dagen, {sstats['publicaties']} publicaties bekeken, "

@@ -3,8 +3,8 @@
 Een eigen app die elke week laat zien welke zaken in Gent en omstreken net gestart zijn, of nog
 geen website hebben, zodat je als eerste kan langsgaan met een voorstel.
 
-- **Nieuwe vennootschappen** uit de KBO (Kruispuntbank van Ondernemingen) en het Belgisch Staatsblad,
-  inclusief bestaande bedrijven die hier een nieuwe zaak openen.
+- **Nieuwe vennootschappen** uit de KBO (Kruispuntbank van Ondernemingen), inclusief bestaande
+  bedrijven die hier een nieuwe zaak openen.
 - **Google-check**: heeft de zaak een Google-profiel? Staat er een website op, of enkel Facebook,
   Instagram of een boekingspagina?
 - **Gebiedsscan**: zoekt per categorie (kappers, frituren, vakmannen …) en per wijk naar zaken die
@@ -25,7 +25,7 @@ elke maandagochtend vanzelf, en je kan er ook zelf één starten vanaf je gsm.
 | Google Cloud-account | Google-check en de kaart | gratis binnen 1.000 zoekopdrachten per maand; de radar blijft daar zelf onder |
 | KBO Open Data-toegang | lijst met nieuwe vennootschappen | gratis (aanvragen per e-mail) |
 
-Het Staatsblad heeft geen account nodig. Dat werkt dus meteen, ook terwijl je KBO-toegang nog loopt.
+Terwijl je KBO-toegang nog loopt, vult de Google-gebiedsscan je radar al met zaken zonder website.
 
 Reken op een halfuurtje voor de installatie. Een laptop is handiger, maar het kan ook op je gsm.
 
@@ -144,8 +144,9 @@ Het token blijft alleen op dat toestel bewaard. Je notities gaan versleuteld naa
    startdatum in de laatste 45 dagen, en nieuwe vestigingen van bestaande bedrijven, in jouw
    postcodes. Holdings, patrimoniumvennootschappen, verenigingen van mede-eigenaars en overheden
    vallen weg.
-2. **Staatsblad**: publicaties van elke werkdag. Oprichtingen en zetelverplaatsingen naar jouw
-   regio. De radar vraagt rustig pagina per pagina op, om de site niet te belasten.
+2. **Staatsblad** (staat standaard uit): de code kan oprichtingen en zetelverplaatsingen lezen,
+   maar het Staatsblad vraagt in zijn robots.txt om die pagina's niet automatisch op te vragen.
+   Daarom gebruikt de radar de KBO, de officiële bron voor hergebruik.
 3. **Google**: elke nieuwe zaak wordt opgezocht (naam en adres). Na 30 en 90 dagen kijkt de radar
    nog eens, want veel starters maken pas later een profiel of website. De gebiedsscan zoekt per
    categorie en wijk, en gaat elke week verder waar hij gestopt is.
@@ -205,8 +206,8 @@ Ik ben geen jurist; laat het bij twijfel nakijken (bijvoorbeeld bij Unizo).
   `RADAR_PASSWORD`. Veranderd? Verwijder dan `data/state.enc.json` in je repository en scan opnieuw.
 - **De kaart blijft leeg**: controleer sleutel 2 (stap 3): Maps JavaScript API aan, en je
   github.io-adres bij de websitebeperking. De radar werkt intussen gewoon.
-- **KBO overgeslagen**: in het scanoverzicht (Actions → laatste run) staat waarom. Tot je toegang
-  hebt, komen nieuwe vennootschappen uit het Staatsblad.
+- **KBO overgeslagen**: in het scanoverzicht (Actions → laatste run) en in de app onder Meer staat
+  waarom. Tot je toegang hebt, toont de radar de zaken uit de Google-gebiedsscan.
 - **Google weigert de sleutel**: staat Places API (New) aan en is facturering gekoppeld?
 - **De wekelijkse scan stopte**: GitHub pauzeert geplande scans na 60 dagen zonder activiteit. De
   radar bewaart elke week resultaten, dus dat gebeurt normaal niet. Anders: Actions → Enable.

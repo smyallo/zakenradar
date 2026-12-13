@@ -49,7 +49,9 @@ kbo:
   # over personen mogen niet gebruikt worden voor direct marketing.
 
 staatsblad:
-  aan: true
+  # Uit: het Staatsblad vraagt in zijn robots.txt om deze zoekpagina's niet automatisch op te vragen.
+  # De officiële bron voor hergebruik is KBO Open Data (hierboven). Zet enkel aan als dat verandert.
+  aan: false
   eerste_keer_dagen_terug: 14 # bij de allereerste scan zoveel dagen terug
   oprichtingen: true          # nieuwe vennootschappen en vzw's
   verhuizingen: true          # vennootschappen die hun zetel naar jouw regio verhuizen

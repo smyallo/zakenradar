@@ -73,7 +73,7 @@ def load_config(root: Path, path: Path | None = None) -> Config:
 
     kbo = {"aan": True, "dagen_terug": 45, "nieuwe_vestigingen": True, **(raw.get("kbo") or {})}
     sb = {
-        "aan": True, "eerste_keer_dagen_terug": 14, "max_minuten": 25, "oprichtingen": True, "verhuizingen": True,
+        "aan": False, "eerste_keer_dagen_terug": 14, "max_minuten": 25, "oprichtingen": True, "verhuizingen": True,
         "pauze_seconden": 1.5, "max_paginas_per_dag": 60, **(raw.get("staatsblad") or {}),
     }
     g = {
