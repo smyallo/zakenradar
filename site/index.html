@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zakenradar</title>
+<meta name="claude:search" content="Zakenradar is een prospectie-app die nieuwe en onzichtbare lokale zaken in Gent en omstreken toont. Je ziet nieuwe vennootschappen uit de KBO en het Staatsblad en zaken zonder website op een kaart en een radar, met filters, kansscores, een openingszin per zaak en een bezoekronde. Blauw-wit en gsm-vriendelijk, vergelijkbaar met een leadlijst of eenvoudige CRM.">
+<meta name="theme-color" content="#2350e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zakenradar">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--panel:#f2f5fb;--card:#fff;--ink:#0d1626;--muted:#5a6578;--line:#e1e7f1;--blue:#2350e6;--blue2:#1a3db8;--bink:#1b3fc0;--orange:#ff7a1a;--c-geen:#d62828;--c-gnoweb:#f07c00;--c-social:#c99a00;--c-web:#22927f;--c-unk:#8d99ae;--shadow:0 6px 24px rgba(13,22,38,.12);--navh:64px}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1222;--panel:#101a2e;--card:#131f37;--ink:#e7edf8;--muted:#9aa7bd;--line:#223150;--bink:#9bb6ff;--shadow:0 6px 24px rgba(0,0,0,.45)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1222;--panel:#101a2e;--card:#131f37;--ink:#e7edf8;--muted:#9aa7bd;--line:#223150;--bink:#9bb6ff;--shadow:0 6px 24px rgba(0,0,0,.45)}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--bink)}
+h1,h2,h3{line-height:1.15;margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.lock{position:fixed;inset:0;background:var(--blue);display:grid;place-items:center;padding:24px;z-index:50}
+.lockbox{background:var(--card);color:var(--ink);border-radius:22px;padding:28px 24px;width:min(400px,100%);box-shadow:var(--shadow);display:grid;gap:14px}
+.lockbox h1{font-size:30px;font-weight:800}
+.lockbox p{margin:0;color:var(--muted)}
+.mark{width:44px;height:44px;flex:none}
+.inp{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.inp:focus,textarea:focus,select:focus,input:focus{outline:3px solid color-mix(in srgb,var(--blue) 35%,transparent);outline-offset:1px}
+.check{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:15px}
+.check input{width:20px;height:20px;accent-color:var(--blue)}
+.err{color:var(--c-geen);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;text-decoration:none;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:active{background:var(--blue2)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;position:relative}
+.iconbtn svg{width:22px;height:22px}
+.badge{position:absolute;top:4px;right:4px;background:var(--orange);color:#fff;border-radius:99px;font-size:11px;font-weight:800;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px}
+</style>
+<div id="lock" class="lock" hidden>
+  <form id="lockForm" class="lockbox">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#2350e6"/><g fill="none" stroke="#fff" stroke-width="2.4"><circle cx="24" cy="24" r="15" opacity=".45"/><circle cx="24" cy="24" r="9" opacity=".75"/><path d="M24 24 L35 13"/></g><circle cx="31" cy="19" r="3.6" fill="#ff7a1a"/><circle cx="24" cy="24" r="2.4" fill="#fff"/></svg>
+    <h1>Zakenradar</h1>
+    <p>Geef je wachtwoord in om je radar te openen.</p>
+    <input id="pw" class="inp" type="password" autocomplete="current-password" placeholder="Wachtwoord" required>
+    <label class="check"><input type="checkbox" id="remember" checked> Onthoud op dit toestel</label>
+    <button class="btn primary" type="submit" id="unlockBtn">Openen</button>
+    <p id="lockErr" class="err" hidden></p>
+  </form>
+</div>
+
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+.top{background:var(--blue);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;flex:1}
+.brand h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.brand p{margin:0;font-size:13.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .mark{width:38px;height:38px}
+.demobar{background:#fff4e8;color:#7a3a00;font-size:13.5px;padding:7px 16px;border-bottom:1px solid #ffd9b5}
+:root[data-theme=dark] .demobar{background:#3a2410;color:#ffcf9f;border-color:#5a3818}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .demobar{background:#3a2410;color:#ffcf9f;border-color:#5a3818}}
+.tools{background:var(--blue);padding:0 max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));display:grid;gap:10px}
+.search input{width:100%;font-size:16px;padding:11px 14px 11px 40px;border-radius:12px;border:0;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%235a6578' stroke-width='2.2'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M12.5 12.5 17 17'/%3E%3C/svg%3E") no-repeat 13px center;color:#0d1626}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 13px;border-radius:99px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.chip i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.chip.on{background:#fff;color:var(--blue);border-color:#fff}
+</style>
+<div id="app" hidden>
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#fff"/><g fill="none" stroke="#2350e6" stroke-width="2.6"><circle cx="24" cy="24" r="15" opacity=".4"/><circle cx="24" cy="24" r="9" opacity=".7"/><path d="M24 24 L35 13"/></g><circle cx="31" cy="19" r="3.6" fill="#ff7a1a"/><circle cx="24" cy="24" r="2.4" fill="#2350e6"/></svg>
+      <div><h1>Zakenradar</h1><p id="sub">Gent en omstreken</p></div>
+    </div>
+    <button id="btnFilter" class="iconbtn" aria-label="Filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="fcount" class="badge" hidden></span></button>
+  </header>
+  <div id="demoBar" class="demobar" hidden>Voorbeelddata: fictieve zaken, zodat je de app kan uitproberen. Jouw versie toont echte inschrijvingen.</div>
+  <div class="tools">
+    <div class="search"><input id="q" type="search" placeholder="Zoek op naam, straat of sector" autocomplete="off" enterkeyhint="search"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <style>
+  .body{flex:1;min-height:0;position:relative;display:block}
+  .view{position:absolute;inset:0;overflow:auto;display:none;padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 12px);-webkit-overflow-scrolling:touch}
+  .view.active{display:block}
+  .tabs{position:fixed;left:0;right:0;bottom:0;height:calc(var(--navh) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:20}
+  .tabs button{border:0;background:none;display:grid;place-items:center;align-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;position:relative}
+  .tabs svg{width:24px;height:24px}
+  .tabs button.on{color:var(--blue)}
+  :root[data-theme=dark] .tabs button.on{color:#9bb6ff}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button.on{color:#9bb6ff}}
+  .tabs b{position:absolute;top:6px;left:calc(50% + 6px);background:var(--orange);color:#fff;font-size:10.5px;border-radius:99px;min-width:17px;height:17px;display:grid;place-items:center;padding:0 4px}
+  .tabs b:empty{display:none}
+  @media (min-width:900px){
+    .body{display:grid;grid-template-columns:minmax(360px,420px) 1fr;grid-template-rows:auto 1fr;grid-template-areas:"list tabs" "list view"}
+    .view{position:relative;grid-area:view;padding-bottom:24px}
+    #v-lijst{grid-area:list;display:block;border-right:1px solid var(--line);padding-bottom:24px}
+    .tabs{position:static;grid-area:tabs;height:auto;padding:10px 16px;display:flex;gap:6px;border-top:0;border-bottom:1px solid var(--line);background:var(--bg)}
+    .tabs button{display:flex;gap:8px;padding:8px 14px;border-radius:10px;font-size:15px}
+    .tabs button.on{background:var(--panel)}
+    .tabs button[data-v=lijst]{display:none}
+    .tabs b{position:static}
+  }
+  </style>
+  <div class="body" id="body">
+    <nav class="tabs" id="tabs">
+      <button data-v="kaart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5L9 17.5l6 2.5 6-2.5V4l-6 2.5L9 4Z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>Kaart</span></button>
+      <button data-v="lijst"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg><span>Lijst</span></button>
+      <button data-v="radar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18 6" stroke-linecap="round"/></svg><span>Radar</span></button>
+      <button data-v="ronde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg><span>Ronde</span><b id="rcount"></b></button>
+      <button data-v="meer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Meer</span></button>
+    </nav>
+
+    <style>
+    .listbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px 4px}
+    .listbar span{color:var(--muted);font-size:14.5px;font-weight:700}
+    .sel{font-size:15px;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);min-height:40px}
+    .list{display:grid;gap:10px;padding:8px 12px 16px}
+    .card{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 13px 12px;cursor:pointer}
+    .card:hover{border-color:color-mix(in srgb,var(--blue) 40%,var(--line))}
+    .card.open{outline:2.5px solid var(--blue)}
+    .dot{width:14px;height:14px;border-radius:50%;margin-top:5px;box-shadow:0 0 0 3px var(--card),0 0 0 4.5px var(--line)}
+    .dot.big{width:18px;height:18px;margin-top:4px}
+    .cm h3{font-size:17px;font-weight:800;overflow-wrap:anywhere}
+    .cm p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+    .cm .sub{color:var(--ink);font-weight:600}
+    .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    .tag{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--panel);color:var(--muted)}
+    .tag.new{background:var(--orange);color:#fff}
+    .tag.st{background:color-mix(in srgb,var(--blue) 14%,var(--card));color:var(--bink)}
+    .tag.st-interesse,.tag.st-offerte,.tag.st-klant{background:color-mix(in srgb,var(--c-web) 20%,var(--card));color:var(--c-web)}
+    .cs{display:grid;justify-items:end;gap:8px}
+    .score{font-size:20px;font-weight:800;min-width:46px;text-align:center;padding:3px 8px;border-radius:10px;background:var(--panel)}
+    .s-top{background:var(--blue);color:#fff}
+    .s-goed{background:color-mix(in srgb,var(--blue) 16%,var(--card));color:var(--bink)}
+    .mini{border:1.5px solid var(--line);background:var(--card);border-radius:9px;font-size:12.5px;font-weight:800;padding:5px 8px;min-height:34px;cursor:pointer;white-space:nowrap}
+    .mini.on{background:var(--orange);border-color:var(--orange);color:#fff}
+    .more{margin:4px auto 0;display:flex;width:100%}
+    .empty{text-align:center;padding:40px 20px;color:var(--muted)}
+    .empty h3{color:var(--ink);font-size:20px;margin-bottom:6px}
+    </style>
+    <section id="v-lijst" class="view">
+      <div class="listbar"><span id="count"></span>
+        <select id="sort" class="sel" aria-label="Sorteren">
+          <option value="score">Beste kans eerst</option>
+          <option value="afstand">Dichtstbij eerst</option>
+          <option value="nieuw">Nieuwste eerst</option>
+          <option value="naam">Op naam</option>
+        </select>
+      </div>
+      <div id="list" class="list"></div>
+    </section>
+
+    <style>
+    #v-kaart{padding-bottom:0}
+    #map{position:absolute;inset:0 0 calc(var(--navh) + env(safe-area-inset-bottom)) 0;background:var(--panel)}
+    @media (min-width:900px){#map{inset:0}}
+    .mapmsg{position:absolute;left:16px;right:16px;top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);z-index:2;max-width:520px}
+    .mapmsg h3{font-size:18px;margin-bottom:4px}
+    .mapmsg p{margin:0;color:var(--muted)}
+    .linkbtn{border:0;background:none;color:var(--bink);font-weight:800;text-decoration:underline;padding:0;cursor:pointer}
+    .fab{position:absolute;right:16px;bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 16px);z-index:3;width:50px;height:50px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;cursor:pointer;color:var(--blue)}
+    @media (min-width:900px){.fab{bottom:24px}}
+    .pin{width:20px;height:20px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer}
+    .pin.new{box-shadow:0 0 0 3px #ff7a1a,0 2px 6px rgba(0,0,0,.35)}
+    .pin.sel{transform:scale(1.35)}
+    .mepin{width:16px;height:16px;border-radius:50%;background:#2350e6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(35,80,230,.25)}
+    </style>
+    <section id="v-kaart" class="view">
+      <div id="map"></div>
+      <div id="mapMsg" class="mapmsg" hidden></div>
+      <button id="btnLocate" class="fab" aria-label="Mijn locatie"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+    </section>
+
+    <style>
+    #v-radar{display:none;flex-direction:column}
+    #v-radar.active{display:flex}
+    .radarwrap{flex:1;min-height:320px;padding:8px 12px 0;position:relative}
+    #radar{width:100%;height:100%;display:block;touch-action:manipulation}
+    #radar .ring{fill:none;stroke:var(--line);stroke-width:1.2}
+    #radar .ring0{fill:color-mix(in srgb,var(--blue) 5%,transparent);stroke:color-mix(in srgb,var(--blue) 35%,var(--line));stroke-width:1.5}
+    #radar .axis{stroke:var(--line);stroke-dasharray:3 5}
+    #radar .rlab{fill:var(--muted);font-size:11px;font-weight:700;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+    #radar .compass{fill:var(--muted);font-size:12px;font-weight:800;text-anchor:middle}
+    #radar .town{fill:var(--muted);font-size:11px;font-weight:700;text-anchor:middle;opacity:.6;pointer-events:none;letter-spacing:.02em;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+    #radar .rdot{stroke:var(--card);stroke-width:2.2}
+    #radar .halo{fill:none;stroke:#ff7a1a;stroke-width:2}
+    #radar .hit{fill:transparent;cursor:pointer}
+    #radar .me{fill:#2350e6;stroke:#fff;stroke-width:3}
+    #radar .sel{stroke:var(--ink);stroke-width:3}
+    .radarbar{padding:8px 16px 12px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+    .radarbar p{margin:0;color:var(--muted);font-size:14px}
+    .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);font-weight:700}
+    .legend span{display:inline-flex;align-items:center;gap:6px}
+    .legend i{width:11px;height:11px;border-radius:50%}
+    .seg{display:inline-flex;background:var(--panel);border-radius:12px;padding:3px;gap:2px}
+    .seg button{border:0;background:none;padding:7px 11px;border-radius:9px;font-weight:800;font-size:14px;cursor:pointer;min-height:36px;color:var(--muted)}
+    .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+    </style>
+    <section id="v-radar" class="view">
+      <div class="radarwrap"><svg id="radar" role="img" aria-label="Radar met zaken rond je vertrekpunt"></svg></div>
+      <div class="radarbar">
+        <div class="seg" id="rkm"></div>
+        <p id="rinfo"></p>
+        <div class="legend" id="legend"></div>
+      </div>
+    </section>
+
+    <style>
+    .wrap{padding:16px;display:grid;gap:14px;max-width:760px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px}
+    .panel h2{font-size:20px;font-weight:800}
+    .panel p{margin:0}
+    .muted{color:var(--muted)}
+    .row2{display:flex;flex-wrap:wrap;gap:8px}
+    .stops{display:grid;gap:8px;counter-reset:stop}
+    .stop{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;background:var(--panel);border-radius:14px;padding:10px}
+    .stop .n{width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800}
+    .stop h3{font-size:16px;font-weight:800}
+    .stop p{margin:0;font-size:13.5px;color:var(--muted)}
+    .stop .ctl{display:flex;gap:4px}
+    .stop .tap{cursor:pointer}
+    .stop .ctl button{width:42px;height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:800}
+    .bigfig{display:flex;gap:20px;flex-wrap:wrap}
+    .bigfig div b{display:block;font-size:30px;font-weight:800;line-height:1.05}
+    .bigfig div span{color:var(--muted);font-size:13.5px;font-weight:700}
+    .bar{height:10px;background:var(--panel);border-radius:99px;overflow:hidden}
+    .bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+    .fld{display:grid;gap:6px;font-weight:700;font-size:14.5px}
+    .fld input,.fld textarea,.fld select{font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:400;width:100%}
+    .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14.5px;margin:0}
+    .kv dt{color:var(--muted);font-weight:700}
+    .kv dd{margin:0}
+    </style>
+    <section id="v-ronde" class="view"><div class="wrap" id="route"></div></section>
+    <section id="v-meer" class="view"><div class="wrap" id="more"></div></section>
+  </div>
+</div>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(6,12,24,.45);z-index:30}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88dvh;background:var(--card);border-radius:22px 22px 0 0;z-index:31;display:flex;flex-direction:column;box-shadow:var(--shadow);padding-bottom:env(safe-area-inset-bottom)}
+@media (min-width:900px){.sheet{left:auto;top:0;bottom:0;right:0;width:460px;max-height:none;border-radius:0}}
+.sh-head{padding:10px 16px 12px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;position:relative}
+.grip{position:absolute;top:6px;left:50%;width:42px;height:5px;margin-left:-21px;border-radius:9px;background:var(--line)}
+@media (min-width:900px){.grip{display:none}}
+.sh-title{flex:1;display:flex;gap:12px;padding-top:10px}
+.sh-title h2{font-size:22px;font-weight:800;overflow-wrap:anywhere}
+.sh-title p{margin:3px 0 0;color:var(--muted);font-weight:700;font-size:14.5px}
+.sh-head .iconbtn{background:var(--panel);color:var(--ink);margin-top:8px}
+.sh-body{overflow:auto;padding:14px 16px 24px;display:grid;gap:14px}
+.scoreline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scoreline span.p{font-weight:800}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions .btn{font-size:14.5px;padding:10px 10px}
+.box{background:var(--panel);border-radius:16px;padding:14px;display:grid;gap:8px}
+.box h3{font-size:16px;font-weight:800}
+.box p{margin:0}
+.statuses{display:flex;flex-wrap:wrap;gap:6px}
+.st-btn{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-weight:700;font-size:14px;cursor:pointer;min-height:38px}
+.st-btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.facts{display:grid;gap:0;margin:0}
+.facts .row{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.facts dt{color:var(--muted);font-weight:700}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.red{color:var(--c-geen)}
+.fgroup{display:grid;gap:8px}
+.fgroup h3{font-size:15px;font-weight:800;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:7px 12px;font-weight:700;font-size:14px;cursor:pointer;min-height:38px;display:inline-flex;align-items:center;gap:7px}
+.opt i{width:10px;height:10px;border-radius:50%}
+.opt.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.sh-foot{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:calc(var(--navh) + env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;z-index:60;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+.fatal{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+</style>
+<div id="scrim" class="scrim" hidden></div>
+<aside id="sheet" class="sheet" role="dialog" aria-modal="true" aria-label="Details" hidden></aside>
+<aside id="fsheet" class="sheet" role="dialog" aria-modal="true" aria-label="Filters" hidden></aside>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<!--DEMO-DATA-->
+<script>
+(() => {
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('zr.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('zr.' + k, JSON.stringify(v)); } catch (e) { /* privé-modus */ } },
+  del(k) { try { localStorage.removeItem('zr.' + k); } catch (e) { /* */ } },
+};
+const DEMO = window.RADAR_DEMO || null;
+
+const CATS = {
+  geen_alles: { label: 'Geen Google-profiel en geen website', short: 'Niets online', hex: '#d62828' },
+  google_geen_web: { label: 'Wel Google-profiel, geen website', short: 'Geen website', hex: '#f07c00' },
+  social: { label: 'Enkel sociale media of boekingspagina', short: 'Enkel social of boekingspagina', hex: '#c99a00' },
+  web: { label: 'Heeft een website', short: 'Heeft website', hex: '#22927f' },
+  onbekend: { label: 'Nog niet op Google gecheckt', short: 'Nog niet gecheckt', hex: '#8d99ae' },
+};
+const STATUSES = [['nieuw', 'Nieuw'], ['te_bezoeken', 'Te bezoeken'], ['bezocht', 'Bezocht, niemand'], ['gesproken', 'Gesproken'], ['interesse', 'Interesse'], ['offerte', 'Offerte verstuurd'], ['klant', 'Klant'], ['geen_interesse', 'Geen interesse'], ['niet_relevant', 'Niet relevant']];
+const STATUS_LABEL = Object.fromEntries(STATUSES);
+const DONE = ['geen_interesse', 'niet_relevant', 'klant'];
+const SOURCE_LABEL = { kbo: 'KBO', staatsblad: 'Staatsblad', google: 'Google' };
+const PRIO_LABEL = { top: 'Topkans', goed: 'Goede kans', later: 'Later' };
+const KIND_LABEL = { nieuw: 'Nieuwe vennootschap', vestiging: 'Nieuwe vestiging van een bestaand bedrijf', oprichting: 'Nieuwe vennootschap (oprichting)', verhuisd: 'Zetel verhuisd naar je regio', google: 'Gevonden op Google Maps' };
+const VIEWS = ['kaart', 'lijst', 'radar', 'ronde', 'meer'];
+const DEFAULT_FILTERS = { period: 'alle', cats: [], sources: [], prio: [], sectors: [], pcs: [], statuses: [], hideDone: true };
+
+const S = {
+  cfg: {}, meta: {}, leads: [], byId: new Map(), crm: {}, password: null,
+  filters: Object.assign({}, DEFAULT_FILTERS, store.get('filters', {})), q: '', sort: store.get('sort', 'score'),
+  view: null, here: null, route: store.get('route', []), radarKm: store.get('radarKm', 10),
+  map: null, AME: null, markers: [], clusterer: null, mePin: null, mapReady: false, mapFailed: false,
+  listLimit: 120, openId: null, cache: [], bound: false,
+};
+
+/* ── hulpjes ── */
+const isWide = () => matchMedia('(min-width: 900px)').matches;
+const isPhone = () => matchMedia('(pointer: coarse)').matches && !isWide();
+function toast(text) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2200); }
+const MONTHS = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+const MONTHS_FULL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+function shortDate(iso) { if (!iso) return ''; const p = String(iso).slice(0, 10).split('-'); return p.length === 3 ? `${+p[2]} ${MONTHS[+p[1] - 1]}` : ''; }
+function monthName(ym) { const p = String(ym || '').split('-'); return p.length === 2 ? MONTHS_FULL[+p[1] - 1] : ''; }
+function fmtDate(iso) { if (!iso) return ''; const p = String(iso).slice(0, 10).split('-'); return p.length === 3 ? `${+p[2]}-${+p[1]}-${p[0]}` : esc(iso); }
+function daysAgo(iso) { if (!iso) return 9999; const p = String(iso).slice(0, 10).split('-').map(Number); const d = new Date(p[0], p[1] - 1, p[2]); return Math.floor((Date.now() - d.getTime()) / 864e5); }
+function km(a, b) { const R = 6371, r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r; const x = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+const ref = () => S.here || S.meta.home || { lat: 51.0543, lng: 3.7174, label: 'Gent' };
+const dist = l => (l.lat == null ? null : km(ref(), l));
+const fmtKm = d => (d == null ? '' : d < 1 ? Math.round(d * 1000) + ' m' : d.toFixed(d < 10 ? 1 : 0).replace('.', ',') + ' km');
+const statusOf = id => (S.crm[id] && S.crm[id].s) || 'nieuw';
+const prettyUrl = u => String(u || '').replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const link = (href, text) => href ? `<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>` : text;
+const kboDigits = n => String(n || '').replace(/\D/g, '');
+const realKbo = n => kboDigits(n).length === 10 && !String(n).startsWith('0000');
+const kboUrl = n => `https://kbopub.economie.fgov.be/kbopub/toonondernemingps.html?ondernemingsnummer=${kboDigits(n)}`;
+
+function destParam(l) {
+  if (l.lat != null && !l.approx) return `${l.lat.toFixed(6)},${l.lng.toFixed(6)}`;
+  return encodeURIComponent(`${l.name}, ${l.address || l.city || ''}`);
+}
+function gmapsDir(l) {
+  const g = l.google || {};
+  let u = `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=`;
+  u += g.placeId ? encodeURIComponent(l.name) + `&destination_place_id=${encodeURIComponent(g.placeId)}` : destParam(l);
+  return u;
+}
+function appleDir(l) {
+  if (l.address && !l.sab && !/^Werkgebied/.test(l.address)) return `https://maps.apple.com/?daddr=${encodeURIComponent(l.address)}&dirflg=d`;
+  return `https://maps.apple.com/?daddr=${l.lat},${l.lng}&dirflg=d`;
+}
+const googleSearch = l => `https://www.google.com/search?q=${encodeURIComponent(`${l.name} ${l.city || ''}`.trim())}`;
+
+/* ── versleuteling (zelfde formaat als de scanner) ── */
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function b64e(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+async function deriveKey(pw, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function gunzip(bytes) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); }
+async function gzip(bytes) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); }
+async function decryptEnv(env, pw) {
+  if (!window.crypto || !crypto.subtle) throw new Error('nocrypto');
+  if (env.z === 'gzip' && !('DecompressionStream' in window)) throw new Error('oldbrowser');
+  const key = await deriveKey(pw, b64d(env.salt), env.iter || 210000);
+  let bytes;
+  try { bytes = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(env.iv) }, key, b64d(env.ct))); }
+  catch (e) { throw new Error('badpw'); }
+  if (env.z === 'gzip') bytes = await gunzip(bytes);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+async function encryptEnv(obj, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pw, salt, 210000);
+  let bytes = new TextEncoder().encode(JSON.stringify(obj)), z = '';
+  if ('CompressionStream' in window) { bytes = await gzip(bytes); z = 'gzip'; }
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes));
+  return { v: 1, kdf: 'PBKDF2-SHA256', iter: 210000, salt: b64e(salt), iv: b64e(iv), z, ct: b64e(ct) };
+}
+
+/* ── gegevens ── */
+function setData(d) {
+  S.meta = d.meta || {};
+  S.leads = (d.leads || []).filter(l => l && l.id && l.name);
+  S.byId = new Map(S.leads.map(l => [l.id, l]));
+  const run = S.meta.runDate || '';
+  for (const l of S.leads) {
+    l._new = !!run && (l.firstSeen || '') >= run;
+    l._cat = CATS[l.online] ? l.online : 'onbekend';
+    l._text = norm([l.name, l.address, l.sectorLabel, l.activity, l.city, l.kboNr, l.legal].join(' '));
+  }
+  S.route = S.route.filter(id => S.byId.has(id));
+}
+
+function filtered() {
+  const f = S.filters, q = norm(S.q).trim();
+  const out = S.leads.filter(l => {
+    const st = statusOf(l.id);
+    if (f.hideDone && DONE.includes(st) && !f.statuses.includes(st)) return false;
+    if (f.period === 'nieuw' && !l._new) return false;
+    if (f.period === '30' && daysAgo(l.firstSeen) > 30) return false;
+    if (f.cats.length && !f.cats.includes(l._cat)) return false;
+    if (f.sources.length && !(l.sources || []).some(s => f.sources.includes(s))) return false;
+    if (f.prio.length && !f.prio.includes(l.priority)) return false;
+    if (f.sectors.length && !f.sectors.includes(l.sector)) return false;
+    if (f.pcs.length && !f.pcs.includes(l.postcode)) return false;
+    if (f.statuses.length && !f.statuses.includes(st)) return false;
+    if (q && !l._text.includes(q)) return false;
+    return true;
+  });
+  const by = S.sort, far = 1e9;
+  if (by === 'afstand') out.sort((a, b) => (dist(a) ?? far) - (dist(b) ?? far));
+  else if (by === 'nieuw') out.sort((a, b) => (b.firstSeen || '').localeCompare(a.firstSeen || '') || (b.score || 0) - (a.score || 0));
+  else if (by === 'naam') out.sort((a, b) => a.name.localeCompare(b.name, 'nl'));
+  else out.sort((a, b) => (b.score || 0) - (a.score || 0) || (dist(a) ?? far) - (dist(b) ?? far));
+  return out;
+}
+const activeFilterCount = () => { const f = S.filters; return (f.period !== 'alle') + f.cats.length + f.sources.length + f.prio.length + f.sectors.length + f.pcs.length + f.statuses.length + (!f.hideDone); };
+function saveFilters() { store.set('filters', S.filters); }
+
+/* ── tekenen ── */
+function render() {
+  S.cache = filtered();
+  renderChips();
+  renderList();
+  const n = activeFilterCount();
+  $('#fcount').hidden = !n; $('#fcount').textContent = n;
+  $('#rcount').textContent = S.route.length || '';
+  if (S.mapReady && (S.view === 'kaart')) drawMarkers(false);
+  if (S.view === 'radar') drawRadar();
+  if (S.view === 'ronde') renderRoute();
+}
+
+function renderChips() {
+  const open = S.leads.filter(l => !DONE.includes(statusOf(l.id)));
+  const count = fn => open.filter(fn).length;
+  const f = S.filters, onlyCat = k => f.cats.length === 1 && f.cats[0] === k;
+  const chips = [
+    { label: `${count(l => l._new)} nieuw deze scan`, on: f.period === 'nieuw', act: () => { f.period = f.period === 'nieuw' ? 'alle' : 'nieuw'; } },
+    { label: `${count(l => l._cat === 'geen_alles')} niets online`, dot: CATS.geen_alles.hex, on: onlyCat('geen_alles'), act: () => { f.cats = onlyCat('geen_alles') ? [] : ['geen_alles']; } },
+    { label: `${count(l => l._cat === 'google_geen_web')} zonder website`, dot: CATS.google_geen_web.hex, on: onlyCat('google_geen_web'), act: () => { f.cats = onlyCat('google_geen_web') ? [] : ['google_geen_web']; } },
+    { label: `${count(l => l._cat === 'social')} enkel social`, dot: CATS.social.hex, on: onlyCat('social'), act: () => { f.cats = onlyCat('social') ? [] : ['social']; } },
+    { label: `${count(l => statusOf(l.id) === 'te_bezoeken')} te bezoeken`, on: f.statuses.length === 1 && f.statuses[0] === 'te_bezoeken', act: () => { f.statuses = (f.statuses.length === 1 && f.statuses[0] === 'te_bezoeken') ? [] : ['te_bezoeken']; } },
+  ];
+  S.chipActs = chips.map(c => c.act);
+  $('#chips').innerHTML = chips.map((c, i) => `<button class="chip${c.on ? ' on' : ''}" data-chip="${i}">${c.dot ? `<i style="background:${c.dot}"></i>` : ''}${esc(c.label)}</button>`).join('');
+}
+
+function card(l) {
+  const c = CATS[l._cat], d = dist(l), st = statusOf(l.id), inRoute = S.route.includes(l.id);
+  const tags = [];
+  if (l._new) tags.push('<span class="tag new">Nieuw</span>');
+  if (l.sectorLabel) tags.push(`<span class="tag">${esc(l.sectorLabel)}</span>`);
+  tags.push(`<span class="tag">${esc((l.sources || []).map(s => SOURCE_LABEL[s] || s).join(' + '))}</span>`);
+  if (st !== 'nieuw') tags.push(`<span class="tag st st-${st}">${esc(STATUS_LABEL[st])}</span>`);
+  return `<article class="card${S.openId === l.id ? ' open' : ''}" data-id="${esc(l.id)}">
+<span class="dot" style="background:${c.hex}" title="${esc(c.label)}"></span>
+<div class="cm"><h3>${esc(l.name)}</h3><p class="sub">${esc(c.short)}${l.activity ? ' · ' + esc(l.activity) : ''}</p>
+<p>${esc(l.address || '')}${d != null ? ` · <b>${fmtKm(d)}</b>` : ''}</p><div class="tags">${tags.join('')}</div></div>
+<div class="cs"><b class="score s-${esc(l.priority)}" title="${esc(PRIO_LABEL[l.priority] || '')}">${l.score ?? '–'}</b><button class="mini${inRoute ? ' on' : ''}" data-route="${esc(l.id)}">${inRoute ? 'In ronde' : '+ Ronde'}</button></div></article>`;
+}
+
+function renderList() {
+  const total = S.leads.length, shown = S.cache.length;
+  $('#count').textContent = shown === total ? `${total} zaken` : `${shown} van ${total} zaken`;
+  const items = S.cache.slice(0, S.listLimit);
+  if (!items.length) {
+    $('#list').innerHTML = total
+      ? '<div class="empty"><h3>Geen zaken met deze filters</h3><p>Wis een filter of je zoekterm.</p><p><button class="btn" data-clear>Alle filters wissen</button></p></div>'
+      : '<div class="empty"><h3>Nog leeg</h3><p>Na de eerste scan verschijnen hier nieuwe zaken.</p></div>';
+    return;
+  }
+  $('#list').innerHTML = items.map(card).join('') + (shown > S.listLimit ? `<button class="btn more" data-more>Toon meer (${shown - S.listLimit})</button>` : '');
+}
+
+/* ── detailkaart ── */
+function openSheet(id) {
+  const l = S.byId.get(id);
+  if (!l) return;
+  S.openId = id;
+  const c = CATS[l._cat], g = l.google || {}, w = l.website || {}, ct = l.contact || {}, cr = S.crm[id] || {}, st = statusOf(id), d = dist(l);
+  const rows = [];
+  const row = (k, v) => { if (v) rows.push(`<div class="row"><dt>${k}</dt><dd>${v}</dd></div>`); };
+  row('Adres', esc(l.address || '') + (l.approx ? ' <span class="muted">(ongeveer)</span>' : '') + (d != null ? ` · ${fmtKm(d)} van ${S.here ? 'je locatie' : esc((S.meta.home || {}).label || 'thuis')}` : ''));
+  row('Soort', esc(KIND_LABEL[l.kind] || ''));
+  row('Activiteit', esc(l.activity || ''));
+  row('Sector', esc(l.sectorLabel || ''));
+  row('Rechtsvorm', esc(l.legal || ''));
+  row('Startdatum', fmtDate(l.start));
+  row('Staatsblad', l.published ? fmtDate(l.published) + (l.pdf ? ` · ${link(l.pdf, 'publicatie')}` : '') : '');
+  row('KBO-nummer', l.kboNr ? (realKbo(l.kboNr) ? link(kboUrl(l.kboNr), esc(l.kboNr)) : esc(l.kboNr)) : '');
+  const gtxt = g.status === 'profiel'
+    ? (g.mapsUrl ? link(g.mapsUrl, 'Profiel bekijken') : 'Profiel gevonden') + (g.reviews != null ? ` · ${g.reviews} reviews` : '') + (g.rating ? ` · ${String(g.rating).replace('.', ',')} sterren` : '')
+    : g.status === 'geen' ? '<b class="red">Geen profiel gevonden</b>' : '<span class="muted">Nog niet gecheckt</span>';
+  row('Google', gtxt);
+  const wtxt = w.status === 'eigen' ? link(w.url, esc(prettyUrl(w.url)))
+    : (w.status === 'social' || w.status === 'platform') ? `${link(w.url, esc(prettyUrl(w.url)))} <span class="muted">(${w.status === 'social' ? 'sociale media' : 'boekings- of gratis pagina'})</span>`
+    : w.status === 'geen' ? '<b class="red">Geen website</b>' : '<span class="muted">Onbekend</span>';
+  row('Website', wtxt);
+  const phone = g.phone || ct.phone;
+  if (phone) row('Telefoon', `<a href="tel:${esc(String(phone).replace(/[^\d+]/g, ''))}">${esc(phone)}</a>`);
+  if (ct.email) row('E-mail', esc(ct.email));
+  row('Eerst gezien', fmtDate(l.firstSeen));
+  if (l.zone) row('Gevonden via', `zoekterm “${esc(l.term || '')}” in ${esc(l.zone)}`);
+  const nace = (l.nace || []).slice(1).map(n => `<li>${esc(n.code)} ${esc(n.desc || '')}</li>`).join('');
+  const inRoute = S.route.includes(id);
+  $('#sheet').innerHTML = `
+<div class="sh-head"><div class="grip"></div>
+<div class="sh-title"><span class="dot big" style="background:${c.hex}"></span><div><h2>${esc(l.name)}</h2><p>${esc(c.label)}</p></div></div>
+<button class="iconbtn" data-close aria-label="Sluiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="sh-body">
+<div class="scoreline"><b class="score s-${esc(l.priority)}">${l.score ?? '–'}</b><span class="p">${esc(PRIO_LABEL[l.priority] || '')}</span>${(l.labels || []).map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>
+<div class="actions">
+<a class="btn primary" href="${esc(gmapsDir(l))}" target="_blank" rel="noopener">Route in Google Maps</a>
+<a class="btn" href="${esc(appleDir(l))}" target="_blank" rel="noopener">Route in Apple Kaarten</a>
+<a class="btn" href="${esc(googleSearch(l))}" target="_blank" rel="noopener">Zoek op Google</a>
+<button class="btn" data-route="${esc(id)}">${inRoute ? 'Uit bezoekronde' : 'In bezoekronde'}</button>
+</div>
+<section class="box"><h3>Wat kan je voorstellen?</h3><p>${esc(l.pitch || '')}</p></section>
+<section class="box"><h3>Openingszin</h3><p id="opener">${esc(l.opener || '')}</p><div><button class="btn small" data-copy="opener">Kopieer</button></div></section>
+<section class="box"><h3>Jouw opvolging</h3>
+<div class="statuses">${STATUSES.map(([k, lab]) => `<button class="st-btn${st === k ? ' on' : ''}" data-status="${k}">${lab}</button>`).join('')}</div>
+<label class="fld">Notitie<textarea id="note" rows="3" placeholder="Wie sprak je? Wat werd er gezegd?">${esc(cr.n || '')}</textarea></label>
+<label class="fld">Opvolgen op<input id="follow" type="date" value="${esc(cr.f || '')}"></label>
+</section>
+<dl class="facts">${rows.join('')}</dl>
+${nace ? `<details><summary class="muted">Andere activiteiten</summary><ul>${nace}</ul></details>` : ''}
+</div>`;
+  showSheet('#sheet');
+  $$('#list .card').forEach(el => el.classList.toggle('open', el.dataset.id === id));
+  if (S.mapReady) highlightPin();
+  if (S.view === 'radar') drawRadar();
+}
+function showSheet(sel) { $('#scrim').hidden = false; $(sel).hidden = false; }
+function closeSheets() {
+  $('#scrim').hidden = true; $('#sheet').hidden = true; $('#fsheet').hidden = true;
+  if (S.openId) { S.openId = null; $$('#list .card.open').forEach(el => el.classList.remove('open')); if (S.mapReady) highlightPin(); if (S.view === 'radar') drawRadar(); }
+}
+function setCrm(id, patch, quiet) {
+  const cur = S.crm[id] || { s: 'nieuw' };
+  S.crm[id] = Object.assign({}, cur, patch, { t: Date.now() });
+  store.set('crm', S.crm);
+  scheduleSync();
+  if (!quiet) render();
+}
+function toggleRoute(id) {
+  const i = S.route.indexOf(id);
+  if (i >= 0) { S.route.splice(i, 1); toast('Uit je bezoekronde gehaald'); }
+  else { S.route.push(id); toast('Toegevoegd aan je bezoekronde'); if (statusOf(id) === 'nieuw') setCrm(id, { s: 'te_bezoeken' }, true); }
+  store.set('route', S.route);
+  render();
+  if (!$('#sheet').hidden && S.openId) openSheet(S.openId);
+}
+
+/* ── filters ── */
+function openFilters() {
+  const f = S.filters;
+  const sectors = [...new Map(S.leads.filter(l => l.sector).map(l => [l.sector, l.sectorLabel || l.sector])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'nl'));
+  const pcs = [...new Map(S.leads.filter(l => l.postcode).map(l => [l.postcode, l.city || l.postcode])).entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  const opt = (group, val, label, on, dot) => `<button class="opt${on ? ' on' : ''}" data-fg="${group}" data-fv="${esc(val)}">${dot ? `<i style="background:${dot}"></i>` : ''}${esc(label)}</button>`;
+  const grp = (title, body) => `<div class="fgroup"><h3>${title}</h3><div class="opts">${body}</div></div>`;
+  $('#fsheet').innerHTML = `
+<div class="sh-head"><div class="grip"></div><div class="sh-title"><div><h2>Filters</h2><p>${S.cache.length} zaken voldoen</p></div></div>
+<button class="iconbtn" data-close aria-label="Sluiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="sh-body">
+${grp('Periode', [['alle', 'Alles'], ['nieuw', 'Nieuw deze scan'], ['30', 'Laatste 30 dagen']].map(([v, t]) => opt('period', v, t, f.period === v)).join(''))}
+${grp('Online aanwezigheid', Object.entries(CATS).map(([k, c]) => opt('cats', k, c.short, f.cats.includes(k), c.hex)).join(''))}
+${grp('Kans', Object.entries(PRIO_LABEL).map(([k, t]) => opt('prio', k, t, f.prio.includes(k))).join(''))}
+${grp('Bron', Object.entries(SOURCE_LABEL).map(([k, t]) => opt('sources', k, t, f.sources.includes(k))).join(''))}
+${grp('Sector', sectors.map(([k, t]) => opt('sectors', k, t, f.sectors.includes(k))).join(''))}
+${grp('Gemeente', pcs.map(([k, t]) => opt('pcs', k, `${k} ${t}`, f.pcs.includes(k))).join(''))}
+${grp('Jouw status', STATUSES.map(([k, t]) => opt('statuses', k, t, f.statuses.includes(k))).join(''))}
+<label class="check"><input type="checkbox" id="hideDone" ${f.hideDone ? 'checked' : ''}> Verberg klanten, geen interesse en niet relevant</label>
+</div>
+<div class="sh-foot"><button class="btn" data-clear>Alles wissen</button><button class="btn primary" data-close>Toon ${S.cache.length} zaken</button></div>`;
+  showSheet('#fsheet');
+}
+function onFilterOption(group, val) {
+  const f = S.filters;
+  if (group === 'period') f.period = val;
+  else { const arr = f[group]; const i = arr.indexOf(val); if (i >= 0) arr.splice(i, 1); else arr.push(val); }
+  saveFilters(); render(); openFilters();
+}
+function clearFilters() { S.filters = Object.assign({}, DEFAULT_FILTERS, { cats: [], sources: [], prio: [], sectors: [], pcs: [], statuses: [] }); S.q = ''; $('#q').value = ''; saveFilters(); render(); if (!$('#fsheet').hidden) openFilters(); }
+
+/* ── kaart (Google) ── */
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = res; s.onerror = () => rej(new Error('script')); document.head.appendChild(s); }); }
+function loadMaps(key) {
+  if (window.google && google.maps && google.maps.importLibrary) return Promise.resolve();
+  return new Promise((res, rej) => { window.__zrMaps = res; loadScript(`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async&language=nl&region=BE&callback=__zrMaps`).catch(rej); });
+}
+function mapMessage(title, text) { const m = $('#mapMsg'); m.hidden = false; m.innerHTML = `<h3>${title}</h3><p>${text}</p>`; }
+window.gm_authFailure = () => { S.mapFailed = true; mapMessage('Google weigert de kaartsleutel', 'Kijk na of de Maps JavaScript API aan staat en of het adres van je site bij de sleutelbeperkingen staat (README, stap 3). De <button class="linkbtn" data-goto="radar">radar</button> werkt intussen wel.'); };
+async function ensureMap() {
+  if (S.mapReady || S.mapFailed) return;
+  if (DEMO) { S.mapFailed = true; mapMessage('De Google-kaart staat in jouw versie', 'Zodra je Google-sleutel ingesteld is, zie je hier alle zaken op Google Maps. In deze demo vind je ze op de <button class="linkbtn" data-goto="radar">radar</button>.'); return; }
+  if (!S.cfg.mapsKey) { S.mapFailed = true; mapMessage('Nog geen kaartsleutel', 'Voeg GOOGLE_MAPS_BROWSER_KEY toe (README, stap 3). De <button class="linkbtn" data-goto="radar">radar</button> werkt al.'); return; }
+  try {
+    await loadMaps(S.cfg.mapsKey);
+    const { Map } = await google.maps.importLibrary('maps');
+    const { AdvancedMarkerElement } = await google.maps.importLibrary('marker');
+    S.AME = AdvancedMarkerElement;
+    const h = S.meta.home || { lat: 51.0543, lng: 3.7174 };
+    S.map = new Map($('#map'), { center: { lat: h.lat, lng: h.lng }, zoom: 12, mapId: S.cfg.mapId || 'DEMO_MAP_ID', gestureHandling: 'greedy', clickableIcons: false, mapTypeControl: false, streetViewControl: false, fullscreenControl: false });
+    S.mapReady = true;
+    if (!window.markerClusterer) await loadScript('https://cdn.jsdelivr.net/npm/@googlemaps/markerclusterer@2.5.3/dist/index.min.js').catch(() => null);
+    drawMarkers(true);
+  } catch (e) {
+    S.mapFailed = true;
+    mapMessage('De kaart laadt niet', 'Controleer je internet en je kaartsleutel (README, stap 3). De <button class="linkbtn" data-goto="radar">radar</button> werkt wel.');
+  }
+}
+function drawMarkers(fit) {
+  if (!S.mapReady) return;
+  if (S.clusterer) S.clusterer.clearMarkers();
+  S.markers.forEach(m => { m.map = null; });
+  S.markers = [];
+  const list = S.cache.filter(l => l.lat != null);
+  for (const l of list) {
+    const el = document.createElement('div');
+    el.className = 'pin' + (l._new ? ' new' : '') + (S.openId === l.id ? ' sel' : '');
+    el.style.background = CATS[l._cat].hex;
+    const m = new S.AME({ position: { lat: l.lat, lng: l.lng }, content: el, title: l.name });
+    const open = () => { const now = Date.now(); if (now - (S.lastPin || 0) < 400) return; S.lastPin = now; openSheet(l.id); };
+    m.addListener('gmp-click', open);
+    m.addListener('click', open);
+    el.addEventListener('click', open);
+    m.zrId = l.id; m.zrEl = el;
+    S.markers.push(m);
+  }
+  if (window.markerClusterer && markerClusterer.MarkerClusterer) {
+    if (!S.clusterer) S.clusterer = new markerClusterer.MarkerClusterer({ map: S.map, markers: S.markers });
+    else S.clusterer.addMarkers(S.markers);
+  } else S.markers.forEach(m => { m.map = S.map; });
+  if (fit && list.length) { const b = new google.maps.LatLngBounds(); list.forEach(l => b.extend({ lat: l.lat, lng: l.lng })); S.map.fitBounds(b, 48); }
+}
+function highlightPin() { S.markers.forEach(m => m.zrEl.classList.toggle('sel', m.zrId === S.openId)); }
+function locate() {
+  if (!navigator.geolocation) { toast('Locatie niet beschikbaar op dit toestel'); return; }
+  navigator.geolocation.getCurrentPosition(p => {
+    S.here = { lat: p.coords.latitude, lng: p.coords.longitude, label: 'je locatie' };
+    toast('Afstanden zijn nu vanaf je locatie');
+    if (S.mapReady) {
+      S.map.panTo(S.here); S.map.setZoom(14);
+      if (!S.mePin) { const el = document.createElement('div'); el.className = 'mepin'; S.mePin = new S.AME({ position: S.here, content: el, map: S.map, title: 'Jij' }); }
+      else S.mePin.position = S.here;
+    }
+    render();
+  }, () => toast('Locatie geweigerd: afstanden blijven vanaf ' + ((S.meta.home || {}).label || 'thuis')), { enableHighAccuracy: true, timeout: 10000 });
+}
+
+/* ── radar (werkt zonder Google en offline) ── */
+function drawRadar() {
+  const svg = $('#radar');
+  const W = svg.clientWidth || 360, H = svg.clientHeight || 360;
+  const R = Math.max(60, Math.min(W, H) / 2 - 22), cx = W / 2, cy = H / 2, maxKm = S.radarKm, sc = R / maxKm;
+  const c = ref(), cos = Math.cos(c.lat * Math.PI / 180);
+  const P = (lat, lng) => [cx + (lng - c.lng) * 111.32 * cos * sc, cy - (lat - c.lat) * 110.57 * sc];
+  const rings = maxKm <= 2 ? [0.5, 1, 2] : maxKm <= 5 ? [1, 2.5, 5] : maxKm <= 10 ? [2, 5, 10] : [5, 10, 20].filter(k => k <= maxKm);
+  let out = `<circle cx="${cx}" cy="${cy}" r="${R}" class="ring ring0"/>`;
+  rings.forEach(k => { if (k < maxKm) out += `<circle cx="${cx}" cy="${cy}" r="${(k * sc).toFixed(1)}" class="ring"/>`; const a = k * sc * 0.7071; out += `<text x="${(cx + a + 4).toFixed(1)}" y="${(cy + a + 4).toFixed(1)}" class="rlab">${String(k).replace('.', ',')} km</text>`; });
+  out += `<line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy + R}" class="axis"/><line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" class="axis"/>`;
+  out += `<text x="${cx}" y="${cy - R - 6}" class="compass">N</text><text x="${cx}" y="${cy + R + 16}" class="compass">Z</text><text x="${cx + R + 10}" y="${cy + 4}" class="compass">O</text><text x="${cx - R - 10}" y="${cy + 4}" class="compass">W</text>`;
+  const seen = [];
+  for (const p of S.meta.places || []) {
+    const [x, y] = P(p.lat, p.lng);
+    if (Math.hypot(x - cx, y - cy) > R - 8 || seen.some(([a, b]) => Math.abs(a - x) < 70 && Math.abs(b - y) < 16)) continue;
+    seen.push([x, y]);
+    out += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" class="town">${esc(String(p.name).split(',')[0])}</text>`;
+  }
+  const list = S.cache.filter(l => l.lat != null);
+  let shown = 0, sel = '';
+  for (const l of list) {
+    const [x, y] = P(l.lat, l.lng);
+    if (Math.hypot(x - cx, y - cy) > R + 2) continue;
+    shown++;
+    const g = `<g data-id="${esc(l.id)}">${l._new ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="9.5" class="halo"/>` : ''}<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${S.openId === l.id ? 9 : 6.5}" fill="${CATS[l._cat].hex}" class="rdot${S.openId === l.id ? ' sel' : ''}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="15" class="hit"><title>${esc(l.name)}</title></circle></g>`;
+    if (S.openId === l.id) sel = g; else out += g;
+  }
+  out += sel + `<circle cx="${cx}" cy="${cy}" r="7" class="me"/>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = out;
+  $('#rinfo').textContent = `${shown} van ${list.length} zaken binnen ${maxKm} km van ${S.here ? 'je locatie' : ((S.meta.home || {}).label || 'thuis')}`;
+}
+function renderRadarControls() {
+  $('#rkm').innerHTML = [2, 5, 10, 20].map(k => `<button class="${S.radarKm === k ? 'on' : ''}" data-km="${k}">${k} km</button>`).join('');
+  $('#legend').innerHTML = Object.values(CATS).map(c => `<span><i style="background:${c.hex}"></i>${esc(c.short)}</span>`).join('') + '<span><i style="box-shadow:0 0 0 2.5px #ff7a1a inset"></i>nieuw</span>';
+}
+
+/* ── bezoekronde ── */
+function routeItems() { return S.route.map(id => S.byId.get(id)).filter(l => l && l.lat != null); }
+function routeStart() { return store.get('routeStart', 'thuis') === 'hier' && S.here ? S.here : (S.meta.home || ref()); }
+function optimizeRoute() {
+  const items = routeItems();
+  if (items.length < 3) { toast('Voeg minstens 3 zaken toe om te ordenen'); return; }
+  const start = routeStart(), left = items.slice(), order = [];
+  let cur = start;
+  while (left.length) { let bi = 0, bd = Infinity; left.forEach((l, i) => { const d = km(cur, l); if (d < bd) { bd = d; bi = i; } }); cur = left.splice(bi, 1)[0]; order.push(cur); }
+  const total = arr => arr.reduce((s, l, i) => s + km(i ? arr[i - 1] : start, l), 0);
+  let improved = true, best = order;
+  while (improved) {
+    improved = false;
+    for (let i = 0; i < best.length - 1; i++) for (let j = i + 1; j < best.length; j++) {
+      const cand = best.slice(0, i).concat(best.slice(i, j + 1).reverse(), best.slice(j + 1));
+      if (total(cand) + 1e-9 < total(best)) { best = cand; improved = true; }
+    }
+  }
+  S.route = best.map(l => l.id); store.set('route', S.route); renderRoute(); toast('Ronde slim geordend');
+}
+function routeUrls(items) {
+  const per = isPhone() ? 3 : 9, urls = [], start = routeStart(), useHere = store.get('routeStart', 'thuis') === 'hier';
+  let origin = useHere && !S.here ? null : `${start.lat.toFixed(6)},${start.lng.toFixed(6)}`;
+  for (let i = 0; i < items.length; i += per + 1) {
+    const chunk = items.slice(i, i + per + 1), dest = chunk[chunk.length - 1], way = chunk.slice(0, -1);
+    let u = 'https://www.google.com/maps/dir/?api=1&travelmode=driving';
+    if (origin) u += `&origin=${origin}`;
+    u += `&destination=${destParam(dest)}`;
+    if (way.length) u += `&waypoints=${way.map(destParam).join('%7C')}`;
+    urls.push(u);
+    origin = `${dest.lat.toFixed(6)},${dest.lng.toFixed(6)}`;
+  }
+  return urls;
+}
+function renderRoute() {
+  const items = routeItems(), start = routeStart(), useHere = store.get('routeStart', 'thuis') === 'hier';
+  let total = 0;
+  const stops = items.map((l, i) => { const d = km(i ? items[i - 1] : start, l); total += d; return `<div class="stop"><span class="n">${i + 1}</span><div data-open="${esc(l.id)}" class="tap"><h3>${esc(l.name)}</h3><p>${esc(l.address || '')} · ${fmtKm(d)}</p></div><div class="ctl">${i ? `<button data-up="${esc(l.id)}" aria-label="Eén plaats hoger">↑</button>` : ''}<button data-route="${esc(l.id)}" aria-label="Uit de ronde halen">✕</button></div></div>`; }).join('');
+  const urls = routeUrls(items);
+  const suggestions = S.leads.filter(l => l.lat != null && !S.route.includes(l.id) && ['nieuw', 'te_bezoeken'].includes(statusOf(l.id)) && l.priority !== 'later' && km(start, l) <= 8).sort((a, b) => (b.score - a.score) || (km(start, a) - km(start, b))).slice(0, 6);
+  $('#route').innerHTML = `
+<div class="panel"><h2>Bezoekronde</h2>
+<div class="bigfig"><div><b>${items.length}</b><span>stops</span></div><div><b>${fmtKm(total) || '0 km'}</b><span>in vogelvlucht</span></div></div>
+<div class="row2"><div class="seg"><button class="${useHere ? '' : 'on'}" data-start="thuis">Start: ${esc((S.meta.home || {}).label || 'thuis')}</button><button class="${useHere ? 'on' : ''}" data-start="hier">Start: mijn locatie</button></div></div>
+${items.length ? `<div class="stops">${stops}</div>` : '<p class="muted">Nog geen stops. Tik bij een zaak op “+ Ronde”, of vul aan met kansen in de buurt.</p>'}
+<div class="row2">${urls.map((u, i) => `<a class="btn primary" href="${esc(u)}" target="_blank" rel="noopener">${urls.length > 1 ? `Open deel ${i + 1} in Google Maps` : 'Open in Google Maps'}</a>`).join('')}
+${items.length > 2 ? '<button class="btn" data-optimize>Slim ordenen</button>' : ''}${items.length ? '<button class="btn" data-clearroute>Ronde wissen</button>' : ''}</div>
+${urls.length > 1 ? '<p class="muted">Google Maps op je gsm toont maar een paar tussenstops per keer, daarom is je ronde in delen gesplitst.</p>' : ''}
+</div>
+${suggestions.length ? `<div class="panel"><h2>Kansen binnen 8 km</h2><p class="muted">De beste zaken die je nog niet bezocht.</p><div class="row2"><button class="btn" data-addsugg>Voeg alle ${suggestions.length} toe</button></div><div class="stops">${suggestions.map(l => `<div class="stop"><span class="n" style="background:${CATS[l._cat].hex}">${l.score}</span><div data-open="${esc(l.id)}" class="tap"><h3>${esc(l.name)}</h3><p>${esc(CATS[l._cat].short)} · ${fmtKm(km(start, l))}</p></div><div class="ctl"><button data-route="${esc(l.id)}" aria-label="Toevoegen aan de ronde">+</button></div></div>`).join('')}</div></div>` : ''}`;
+  S.suggest = suggestions.map(l => l.id);
+}
+
+/* ── meer: scan, synchronisatie, export ── */
+const gh = {
+  repo: () => store.get('ghRepo', '') || S.cfg.repo || '',
+  token: () => store.get('ghToken', ''),
+  branch: () => S.cfg.branch || 'main',
+};
+const canSync = () => !DEMO && !!(S.password && gh.token() && gh.repo());
+async function ghApi(path, opts) {
+  const o = opts || {};
+  return fetch(`https://api.github.com/repos/${gh.repo()}/${path}`, Object.assign({}, o, { headers: Object.assign({ Accept: 'application/vnd.github+json', Authorization: `Bearer ${gh.token()}`, 'X-GitHub-Api-Version': '2022-11-28' }, o.headers || {}) }));
+}
+const CRM_PATH = 'data/crm.enc.json';
+let syncTimer = null, syncing = false;
+function scheduleSync() { if (!canSync()) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncCrm, 2500); }
+function setSyncText(t) { S.syncText = t; const el = $('#syncStatus'); if (el) el.textContent = t; }
+async function syncCrm(attempt) {
+  if (!canSync() || syncing) return;
+  syncing = true;
+  try {
+    const r = await ghApi(`contents/${CRM_PATH}?ref=${encodeURIComponent(gh.branch())}&t=${Date.now()}`);
+    let sha = null, remote = {};
+    if (r.ok) { const j = await r.json(); sha = j.sha; remote = await decryptEnv(JSON.parse(atob(j.content.replace(/\n/g, ''))), S.password); }
+    else if (r.status !== 404) throw new Error(r.status === 401 ? 'token geweigerd' : `GitHub ${r.status}`);
+    const merged = Object.assign({}, remote);
+    for (const [id, v] of Object.entries(S.crm)) if (!merged[id] || (v.t || 0) > (merged[id].t || 0)) merged[id] = v;
+    const changedLocal = JSON.stringify(merged) !== JSON.stringify(S.crm);
+    S.crm = merged; store.set('crm', merged);
+    if (JSON.stringify(merged) !== JSON.stringify(remote)) {
+      const body = { message: 'Statussen bijgewerkt vanuit de app', content: btoa(JSON.stringify(await encryptEnv(merged, S.password))), branch: gh.branch() };
+      if (sha) body.sha = sha;
+      const w = await ghApi(`contents/${CRM_PATH}`, { method: 'PUT', body: JSON.stringify(body) });
+      if ((w.status === 409 || w.status === 422) && (attempt || 0) < 3) { syncing = false; return syncCrm((attempt || 0) + 1); }
+      if (!w.ok) throw new Error(`opslaan mislukt (${w.status})`);
+    }
+    setSyncText('Gesynchroniseerd om ' + new Date().toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' }));
+    if (changedLocal) render();
+  } catch (e) { setSyncText('Synchroniseren lukte niet: ' + e.message); }
+  syncing = false;
+}
+function setScanText(t) { S.scanText = t; const el = $('#scanStatus'); if (el) el.textContent = t; }
+async function startScan() {
+  if (!gh.token() || !gh.repo()) { toast('Vul eerst je GitHub-gegevens in hieronder'); return; }
+  const parts = ($('#scanParts') || {}).value || 'alles';
+  try {
+    const r = await ghApi(`actions/workflows/${S.cfg.workflow || 'scan.yml'}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: gh.branch(), inputs: { onderdelen: parts } }) });
+    if (r.status !== 204) throw new Error(r.status === 401 || r.status === 403 ? 'token heeft geen toegang tot Actions' : `GitHub ${r.status}`);
+    setScanText('Scan gestart. Dit duurt meestal 5 tot 25 minuten; je mag de app sluiten.');
+    setTimeout(pollScan, 15000);
+  } catch (e) { setScanText('Starten lukte niet: ' + e.message); }
+}
+async function pollScan() {
+  try {
+    const r = await ghApi('actions/runs?per_page=1');
+    const run = ((await r.json()).workflow_runs || [])[0];
+    if (!run) return;
+    const at = new Date(run.created_at).toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' });
+    if (run.status !== 'completed') { setScanText(`Scan bezig sinds ${at}…`); setTimeout(pollScan, 20000); return; }
+    if (run.conclusion === 'success') { setScanText('Scan klaar, nieuwe gegevens laden…'); await reloadData(); setScanText(`Bijgewerkt (scan van ${at}).`); }
+    else setScanText(`Scan van ${at} mislukt. Open GitHub → Actions voor de details.`);
+  } catch (e) { setScanText('Status ophalen lukte niet: ' + e.message); }
+}
+async function reloadData() { const d = await loadEncrypted(S.password); setData(d); render(); if (S.view === 'meer') renderMore(); }
+
+function csvRows() {
+  const head = ['Naam', 'Online', 'Score', 'Kans', 'Status', 'Notitie', 'Adres', 'Postcode', 'Gemeente', 'Sector', 'Activiteit', 'Rechtsvorm', 'KBO', 'Start', 'Telefoon', 'E-mail', 'Website', 'Google Maps', 'Bron', 'Eerst gezien'];
+  const rows = S.cache.map(l => { const g = l.google || {}, c = l.contact || {}, cr = S.crm[l.id] || {}; return [l.name, CATS[l._cat].short, l.score, PRIO_LABEL[l.priority] || '', STATUS_LABEL[statusOf(l.id)], cr.n || '', l.address, l.postcode, l.city, l.sectorLabel, l.activity, l.legal, l.kboNr, l.start || l.published, g.phone || c.phone, c.email, (l.website || {}).url, g.mapsUrl, (l.sources || []).join('+'), l.firstSeen]; });
+  return [head].concat(rows);
+}
+const toCsv = rows => '﻿' + rows.map(r => r.map(v => { const s = String(v ?? ''); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
+function downloadCsv() {
+  const blob = new Blob([toCsv(csvRows())], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `zakenradar-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+async function copyText(text, done) { try { await navigator.clipboard.writeText(text); toast(done || 'Gekopieerd'); } catch (e) { toast('Kopiëren lukte niet op dit toestel'); } }
+
+function renderMore() {
+  const m = S.meta, run = m.lastRun || {}, st = run.stats || {}, notes = run.notes || {}, b = m.budget || { used: 0, limit: 900 };
+  const pct = Math.min(100, Math.round(100 * (b.used || 0) / Math.max(1, b.limit || 900)));
+  const newTotal = (st.nieuw_kbo || 0) + (st.nieuw_staatsblad || 0) + (st.nieuw_google || 0);
+  const scanCycle = m.scan && m.scan.total ? `Gebiedsscan: ${m.scan.cursor} van ${m.scan.total} zoekopdrachten in ronde ${m.scan.cycle}.` : '';
+  const demoNote = DEMO ? '<p class="muted">In de demo staan scannen en synchroniseren uit. In jouw versie werken ze met je eigen GitHub.</p>' : '';
+  $('#more').innerHTML = `
+<div class="panel"><h2>Laatste scan · ${fmtDate(m.runDate)}</h2>
+<div class="bigfig"><div><b>${newTotal}</b><span>nieuw op je radar</span></div><div><b>${S.leads.filter(l => l.priority === 'top').length}</b><span>topkansen</span></div><div><b>${S.leads.length}</b><span>zaken in totaal</span></div></div>
+<dl class="kv"><dt>KBO</dt><dd>${esc(notes.kbo || 'nog niet gescand')}</dd><dt>Staatsblad</dt><dd>${esc(notes.staatsblad || 'nog niet gescand')}</dd><dt>Google</dt><dd>${esc(notes.google || 'nog niet gescand')}</dd></dl>
+<div><p class="muted">Google-oproepen in ${esc(monthName(b.month))}: <b>${b.used || 0}</b> van ${b.limit || 900} (gratis tot 1.000)</p><div class="bar"><i style="width:${pct}%"></i></div></div>
+${scanCycle ? `<p class="muted">${esc(scanCycle)}</p>` : ''}
+<div class="row2"><select id="scanParts" class="sel" aria-label="Wat scannen"><option value="alles">Alles scannen</option><option value="kbo,staatsblad">Enkel nieuwe inschrijvingen</option><option value="google">Enkel Google</option></select><button class="btn primary" data-scan ${DEMO ? 'disabled' : ''}>Scan nu starten</button></div>
+<p id="scanStatus" class="muted">${esc(S.scanText || 'Je radar scant ook automatisch elke maandagochtend.')}</p>${demoNote}</div>
+<div class="panel"><h2>Gsm en laptop gelijk houden</h2>
+<p class="muted">Je statussen en notities worden versleuteld in je GitHub-repository bewaard. Je hebt een GitHub-token nodig (README, stap 7). Hiermee kan je ook vanaf je gsm een scan starten.</p>
+<label class="fld">Repository<input id="ghRepo" value="${esc(gh.repo())}" placeholder="gebruikersnaam/zakenradar" autocomplete="off" ${DEMO ? 'disabled' : ''}></label>
+<label class="fld">Token<input id="ghToken" type="password" value="${esc(gh.token())}" placeholder="github_pat_…" autocomplete="off" ${DEMO ? 'disabled' : ''}></label>
+<div class="row2"><button class="btn" data-savegh ${DEMO ? 'disabled' : ''}>Opslaan en synchroniseren</button></div>
+<p id="syncStatus" class="muted">${esc(S.syncText || (canSync() ? 'Synchronisatie staat aan.' : 'Synchronisatie staat uit: alles blijft op dit toestel.'))}</p></div>
+<div class="panel"><h2>Exporteren</h2><p class="muted">De lijst met je huidige filters, inclusief statussen en notities.</p>
+<div class="row2">${DEMO ? '' : '<button class="btn" data-csv>Download voor Excel</button>'}<button class="btn" data-copylist>Kopieer als tabel</button></div></div>
+<div class="panel"><h2>Zo lees je de radar</h2>
+<div class="legend">${Object.values(CATS).map(c => `<span><i style="background:${c.hex}"></i>${esc(c.label)}</span>`).join('')}</div>
+<p class="muted">De score (0 tot 100) telt op: niets online weegt het zwaarst, dan een Google-profiel zonder website, dan enkel sociale media. Daarbij komen een passende sector, hoe recent de zaak startte en hoe dicht ze bij ${esc((m.home || {}).label || 'je vertrekpunt')} ligt. 70+ is een topkans.</p>
+<p class="muted">Eenmanszaken uit de KBO staan er bewust niet in: die gegevens mogen niet voor direct marketing gebruikt worden. Mail enkel naar algemene adressen van vennootschappen (zoals info@); langsgaan of bellen kan altijd.</p></div>
+<div class="panel"><h2>Dit toestel</h2><div class="row2"><button class="btn" data-forget>Wachtwoord hier vergeten</button><button class="btn" data-resetlocal>Lokale filters wissen</button></div></div>`;
+}
+
+/* ── navigatie en events ── */
+function go(v) {
+  if (!VIEWS.includes(v)) v = 'lijst';
+  if (isWide() && v === 'lijst') v = 'kaart';
+  S.view = v; store.set('view', v);
+  $$('.view').forEach(s => s.classList.toggle('active', s.id === 'v-' + v || (isWide() && s.id === 'v-lijst')));
+  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  try { if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v); } catch (e) { /* sandbox */ }
+  if (v === 'kaart') ensureMap().then(() => drawMarkers(false));
+  if (v === 'radar') { renderRadarControls(); requestAnimationFrame(drawRadar); }
+  if (v === 'ronde') renderRoute();
+  if (v === 'meer') renderMore();
+}
+
+function bind() {
+  if (S.bound) return;
+  S.bound = true;
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) go(b.dataset.v); });
+  $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-chip]'); if (!b) return; S.chipActs[+b.dataset.chip](); saveFilters(); render(); });
+  let qt = null;
+  $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { S.q = e.target.value; S.listLimit = 120; render(); }, 160); });
+  $('#sort').value = S.sort;
+  $('#sort').addEventListener('change', e => { S.sort = e.target.value; store.set('sort', S.sort); render(); });
+  $('#btnFilter').addEventListener('click', openFilters);
+  $('#btnLocate').addEventListener('click', locate);
+  $('#scrim').addEventListener('click', closeSheets);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheets(); });
+  document.addEventListener('click', e => {
+    const t = e.target;
+    const routeBtn = t.closest('[data-route]');
+    if (routeBtn) { e.stopPropagation(); toggleRoute(routeBtn.dataset.route); return; }
+    if (t.closest('[data-close]')) { closeSheets(); return; }
+    if (t.closest('[data-clear]')) { clearFilters(); return; }
+    if (t.closest('[data-more]')) { S.listLimit += 200; renderList(); return; }
+    const goto = t.closest('[data-goto]'); if (goto) { go(goto.dataset.goto); return; }
+    const fo = t.closest('[data-fg]'); if (fo) { onFilterOption(fo.dataset.fg, fo.dataset.fv); return; }
+    const stb = t.closest('[data-status]'); if (stb && S.openId) { setCrm(S.openId, { s: stb.dataset.status }); $$('#sheet .st-btn').forEach(b => b.classList.toggle('on', b === stb)); toast('Status: ' + STATUS_LABEL[stb.dataset.status]); return; }
+    const cp = t.closest('[data-copy]'); if (cp) { copyText(($('#' + cp.dataset.copy) || {}).textContent || '', 'Openingszin gekopieerd'); return; }
+    const op = t.closest('[data-open]'); if (op) { openSheet(op.dataset.open); return; }
+    const up = t.closest('[data-up]'); if (up) { const i = S.route.indexOf(up.dataset.up); if (i > 0) { S.route.splice(i - 1, 0, S.route.splice(i, 1)[0]); store.set('route', S.route); renderRoute(); } return; }
+    const sp = t.closest('[data-start]'); if (sp) { store.set('routeStart', sp.dataset.start); if (sp.dataset.start === 'hier' && !S.here) locate(); renderRoute(); return; }
+    if (t.closest('[data-optimize]')) { optimizeRoute(); return; }
+    if (t.closest('[data-clearroute]')) { S.route = []; store.set('route', S.route); render(); renderRoute(); return; }
+    if (t.closest('[data-addsugg]')) { (S.suggest || []).forEach(id => { if (!S.route.includes(id)) { S.route.push(id); if (statusOf(id) === 'nieuw') setCrm(id, { s: 'te_bezoeken' }, true); } }); store.set('route', S.route); render(); renderRoute(); toast('Toegevoegd aan je ronde'); return; }
+    const kmb = t.closest('[data-km]'); if (kmb) { S.radarKm = +kmb.dataset.km; store.set('radarKm', S.radarKm); renderRadarControls(); drawRadar(); return; }
+    const rp = t.closest('#radar g[data-id]'); if (rp) { openSheet(rp.dataset.id); return; }
+    if (t.closest('[data-scan]')) { startScan(); return; }
+    if (t.closest('[data-savegh]')) { store.set('ghRepo', ($('#ghRepo').value || '').trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '')); store.set('ghToken', ($('#ghToken').value || '').trim()); setSyncText('Opgeslagen.'); syncCrm(); return; }
+    if (t.closest('[data-csv]')) { downloadCsv(); return; }
+    if (t.closest('[data-copylist]')) { copyText(csvRows().map(r => r.map(v => String(v ?? '').replace(/\t|\n/g, ' ')).join('\t')).join('\n'), 'Lijst gekopieerd: plak ze in Excel of Numbers'); return; }
+    if (t.closest('[data-forget]')) { store.del('pw'); toast('Wachtwoord vergeten op dit toestel'); return; }
+    if (t.closest('[data-resetlocal]')) { clearFilters(); toast('Filters gewist'); return; }
+    const cardEl = t.closest('.card[data-id]'); if (cardEl) { openSheet(cardEl.dataset.id); }
+  });
+  document.addEventListener('change', e => { if (e.target.id === 'hideDone') { S.filters.hideDone = e.target.checked; saveFilters(); render(); openFilters(); } if (e.target.id === 'follow' && S.openId) setCrm(S.openId, { f: e.target.value }, true); });
+  let nt = null;
+  document.addEventListener('input', e => { if (e.target.id === 'note' && S.openId) { const id = S.openId, v = e.target.value; clearTimeout(nt); nt = setTimeout(() => setCrm(id, { n: v }, true), 500); } });
+  new ResizeObserver(() => { if (S.view === 'radar') drawRadar(); }).observe($('#radar'));
+  matchMedia('(min-width: 900px)').addEventListener('change', () => go(S.view));
+  window.addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS.includes(v) && v !== S.view) go(v); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && canSync()) syncCrm(); });
+}
+
+/* ── opstarten ── */
+async function loadEncrypted(pw) {
+  const r = await fetch('data.enc.json?t=' + Date.now(), { cache: 'no-store' });
+  if (!r.ok) throw new Error('nodata');
+  return decryptEnv(await r.json(), pw);
+}
+function start() {
+  $('#lock').hidden = true;
+  $('#app').hidden = false;
+  if (DEMO) $('#demoBar').hidden = false;
+  $('#sub').textContent = `${S.meta.area || 'Mijn regio'} · scan van ${shortDate(S.meta.runDate) || 'nog niet'}`;
+  bind();
+  const fromHash = location.hash.slice(1);
+  go(VIEWS.includes(fromHash) ? fromHash : store.get('view', isWide() ? 'kaart' : 'lijst'));
+  render();
+  if (canSync()) syncCrm();
+}
+function lockError(code) {
+  const el = $('#lockErr'); el.hidden = false;
+  el.textContent = { badpw: 'Dat wachtwoord klopt niet.', nodata: 'Er zijn nog geen gegevens. Start eerst een scan (README, stap 6).', oldbrowser: 'Deze browser is te oud. Werk je toestel bij of gebruik Safari of Chrome.', nocrypto: 'Open de app via https (je GitHub Pages-adres).' }[code] || 'Openen lukte niet: ' + code;
+}
+async function unlock(pw, silent) {
+  try {
+    const d = await loadEncrypted(pw);
+    S.password = pw;
+    if (!silent && $('#remember').checked) store.set('pw', pw);
+    setData(d); start(); return true;
+  } catch (e) { if (!silent) lockError(e.message); else if (e.message === 'badpw') store.del('pw'); return false; }
+}
+function injectPwa() {
+  [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'apple-touch-icon.png'], ['icon', 'icon-192.png']].forEach(([rel, href]) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); });
+}
+async function boot() {
+  if (DEMO) { S.cfg = DEMO.config || { demo: true }; S.crm = store.get('crm', null) || DEMO.crm || {}; setData(DEMO.data); start(); return; }
+  injectPwa();
+  try { S.cfg = await (await fetch('config.json', { cache: 'no-store' })).json(); } catch (e) { S.cfg = {}; }
+  S.crm = store.get('crm', {});
+  if (S.cfg.plain) {
+    try { setData(await (await fetch('data.json?t=' + Date.now(), { cache: 'no-store' })).json()); start(); }
+    catch (e) { document.body.innerHTML = '<div class="fatal"><div><h2>Nog geen gegevens</h2><p>Draai eerst een scan: <code>python -m radar scan</code></p></div></div>'; }
+    return;
+  }
+  const saved = store.get('pw', null);
+  if (saved && await unlock(saved, true)) return;
+  $('#lock').hidden = false;
+  $('#lockForm').addEventListener('submit', async e => { e.preventDefault(); $('#unlockBtn').disabled = true; $('#lockErr').hidden = true; await unlock($('#pw').value, false); $('#unlockBtn').disabled = false; });
+  $('#pw').focus();
+}
+boot();
+})();
+</script>
+</body>
+</html>

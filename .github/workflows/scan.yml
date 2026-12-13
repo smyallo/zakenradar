@@ -1,0 +1,83 @@
+name: Zakenradar scan
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"        # elke maandag rond 6u20 Belgische tijd (in de zomer 7u20)
+  workflow_dispatch:
+    inputs:
+      onderdelen:
+        description: "Wat wil je scannen?"
+        type: choice
+        default: alles
+        options:
+          - alles
+          - kbo,staatsblad
+          - google
+          - site
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: zakenradar
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Benodigdheden installeren
+        run: pip install -r requirements.txt
+
+      - name: Scannen
+        env:
+          PARTS: ${{ github.event.inputs.onderdelen }}
+          RADAR_PASSWORD: ${{ secrets.RADAR_PASSWORD }}
+          GOOGLE_PLACES_KEY: ${{ secrets.GOOGLE_PLACES_KEY }}
+          GOOGLE_MAPS_BROWSER_KEY: ${{ vars.GOOGLE_MAPS_BROWSER_KEY }}
+          GOOGLE_MAP_ID: ${{ vars.GOOGLE_MAP_ID }}
+          CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
+          KBO_SFTP_HOST: ${{ secrets.KBO_SFTP_HOST }}
+          KBO_SFTP_PORT: ${{ secrets.KBO_SFTP_PORT }}
+          KBO_SFTP_USER: ${{ secrets.KBO_SFTP_USER }}
+          KBO_SFTP_PASSWORD: ${{ secrets.KBO_SFTP_PASSWORD }}
+          KBO_SFTP_KEY: ${{ secrets.KBO_SFTP_KEY }}
+          KBO_SFTP_DIR: ${{ secrets.KBO_SFTP_DIR }}
+          KBO_PORTAL_USER: ${{ secrets.KBO_PORTAL_USER }}
+          KBO_PORTAL_PASSWORD: ${{ secrets.KBO_PORTAL_PASSWORD }}
+        run: python -m radar scan --onderdelen "${PARTS:-alles}"
+
+      - name: Resultaten bewaren (versleuteld)
+        run: |
+          git config user.name "zakenradar-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then echo "Niets nieuws om te bewaren"; exit 0; fi
+          git commit -m "Scan van $(date +%d-%m-%Y)"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site_build
+
+  deploy:
+    needs: scan
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

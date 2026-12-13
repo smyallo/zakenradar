@@ -1,0 +1,111 @@
+# ──────────────────────────────────────────────────────────────────────
+#  Zakenradar – instellingen
+#  Pas gerust aan. De volgende scan gebruikt automatisch je nieuwe keuzes.
+#  Tip: zet een # voor een regel om ze uit te schakelen.
+# ──────────────────────────────────────────────────────────────────────
+
+jij:
+  # Wordt gebruikt in de openingszin die de app per zaak voor je klaarzet.
+  naam: "Samy"
+  bedrijf: "Hamrouni"
+  website: "hamrouni.be"
+
+gebied:
+  naam: "Gent en omstreken"
+  thuis:                      # vertrekpunt voor afstanden en je bezoekronde
+    label: "Oostakker"
+    lat: 51.0868
+    lng: 3.7650
+  # Alleen zaken binnen deze postcodes komen op je radar.
+  postcodes:
+    "9000": {naam: "Gent", lat: 51.0543, lng: 3.7174}
+    "9030": {naam: "Mariakerke", lat: 51.0745, lng: 3.6810}
+    "9031": {naam: "Drongen", lat: 51.0490, lng: 3.6600}
+    "9032": {naam: "Wondelgem", lat: 51.0890, lng: 3.7155}
+    "9040": {naam: "Sint-Amandsberg", lat: 51.0612, lng: 3.7548}
+    "9041": {naam: "Oostakker", lat: 51.0868, lng: 3.7650}
+    "9042": {naam: "Desteldonk, Mendonk, Sint-Kruis-Winkel", lat: 51.1330, lng: 3.8000}
+    "9050": {naam: "Gentbrugge, Ledeberg", lat: 51.0385, lng: 3.7520}
+    "9051": {naam: "Sint-Denijs-Westrem, Afsnee", lat: 51.0240, lng: 3.6690}
+    "9052": {naam: "Zwijnaarde", lat: 51.0010, lng: 3.7110}
+    "9070": {naam: "Destelbergen, Heusden", lat: 51.0530, lng: 3.8000}
+    "9080": {naam: "Lochristi", lat: 51.0970, lng: 3.8320}
+    "9090": {naam: "Melle, Gontrode", lat: 50.9930, lng: 3.8020}
+    "9820": {naam: "Merelbeke", lat: 50.9950, lng: 3.7460}
+    "9840": {naam: "De Pinte, Zevergem", lat: 50.9980, lng: 3.6490}
+    "9830": {naam: "Sint-Martens-Latem", lat: 51.0160, lng: 3.6370}
+    "9831": {naam: "Deurle", lat: 51.0000, lng: 3.6150}
+    "9810": {naam: "Nazareth, Eke", lat: 50.9580, lng: 3.6100}
+    "9940": {naam: "Evergem", lat: 51.1120, lng: 3.7090}
+    "9920": {naam: "Lovendegem", lat: 51.1010, lng: 3.6150}
+    "9850": {naam: "Nevele (Deinze)", lat: 51.0350, lng: 3.5460}
+    "9270": {naam: "Laarne, Kalken", lat: 51.0320, lng: 3.8700}
+
+kbo:
+  aan: true
+  dagen_terug: 45             # startdatum hoogstens zoveel dagen geleden
+  nieuwe_vestigingen: true    # ook bestaande bedrijven die hier een nieuwe zaak openen
+  # Eenmanszaken (natuurlijke personen) worden bewust niet opgenomen: KBO-gegevens
+  # over personen mogen niet gebruikt worden voor direct marketing.
+
+staatsblad:
+  aan: true
+  eerste_keer_dagen_terug: 14 # bij de allereerste scan zoveel dagen terug
+  oprichtingen: true          # nieuwe vennootschappen en vzw's
+  verhuizingen: true          # vennootschappen die hun zetel naar jouw regio verhuizen
+  pauze_seconden: 1.5         # wachttijd tussen pagina's, om de overheidssite te sparen
+  max_paginas_per_dag: 60
+  max_minuten: 25            # daarna gaat de volgende scan verder waar deze stopte
+
+google:
+  aan: true
+  check_nieuwe_zaken: true    # zoekt elke nieuwe KBO-/Staatsblad-zaak op in Google
+  gebiedsscan: true           # zoekt per categorie en per wijk naar zaken zonder website
+  opnieuw_checken_na_dagen: 30
+  # Budgetbewaking: Google geeft elke maand 1.000 gratis oproepen voor deze zoekfunctie.
+  # De radar stopt zelf ruim onder die grens. Hoger zetten mag, maar kost dan geld.
+  maandlimiet: 900
+  max_per_scan: 300
+  gebiedsscan_per_scan: 150   # deel van een scan dat naar de gebiedsscan mag
+  reserve_nieuwe_zaken: 250   # zoveel oproepen per maand blijven altijd vrij voor nieuwe inschrijvingen
+  max_paginas: 3              # per zoekterm en wijk; 20 resultaten per pagina
+  # Wijken voor de gebiedsscan: zuidwest- en noordoosthoek van een rechthoek (breedte, lengte).
+  zones:
+    - {naam: "Gent centrum", zuidwest: [51.040, 3.700], noordoost: [51.066, 3.740]}
+    - {naam: "Dampoort en Sint-Amandsberg", zuidwest: [51.050, 3.735], noordoost: [51.075, 3.785]}
+    - {naam: "Gent-Zuid, Ledeberg en Gentbrugge", zuidwest: [51.020, 3.700], noordoost: [51.045, 3.790]}
+    - {naam: "Muide, Meulestede en Wondelgem", zuidwest: [51.065, 3.700], noordoost: [51.105, 3.745]}
+    - {naam: "Oostakker en Desteldonk", zuidwest: [51.070, 3.745], noordoost: [51.140, 3.820]}
+    - {naam: "Mariakerke en Drongen", zuidwest: [51.035, 3.620], noordoost: [51.090, 3.700]}
+    - {naam: "Zwijnaarde, Sint-Denijs-Westrem en Afsnee", zuidwest: [50.990, 3.640], noordoost: [51.030, 3.735]}
+    - {naam: "Destelbergen, Lochristi en Laarne", zuidwest: [51.020, 3.785], noordoost: [51.140, 3.900]}
+    - {naam: "Merelbeke en Melle", zuidwest: [50.960, 3.720], noordoost: [51.015, 3.840]}
+    - {naam: "De Pinte, Latem en Nazareth", zuidwest: [50.940, 3.580], noordoost: [51.030, 3.660]}
+    - {naam: "Evergem en Lovendegem", zuidwest: [51.090, 3.580], noordoost: [51.160, 3.720]}
+    - {naam: "Nevele", zuidwest: [51.000, 3.500], noordoost: [51.070, 3.580]}
+  # Zoektermen per sector, in volgorde van belang. De scan werkt ze wijk per wijk af
+  # en gaat de volgende week verder waar hij gestopt is.
+  zoektermen:
+    beauty: [kapsalon, barbershop, nagelstudio, schoonheidssalon, tattooshop, massagesalon]
+    horeca: [frituur, snackbar, pizzeria, broodjeszaak, bakkerij, koffiebar, restaurant, café, traiteur]
+    bouw: [aannemer, loodgieter, elektricien, dakwerker, schilder, tegelzetter, schrijnwerker, installateur zonnepanelen]
+    schoonmaak: [schoonmaakbedrijf, glazenwasser, tuinaannemer]
+    auto: [garage, carrosserie, bandencentrale, autowasstraat]
+    retail: [nachtwinkel, slagerij, bloemenwinkel, kledingwinkel, gsm herstelling, fietsenwinkel, kleermaker, juwelier, dierenwinkel]
+    zorg: [kinesitherapeut, osteopaat, diëtist, podoloog, thuisverpleging, dierenarts]
+    sport: [fitness, yogastudio, dansschool, personal trainer]
+    onderwijs: [rijschool, kinderopvang, bijles]
+    events: [fotograaf, evenementenzaal]
+    diensten: [boekhouder, verzekeringsmakelaar, immokantoor, verhuisfirma]
+
+uitsluiten:
+  # Activiteiten die (bijna) nooit een website nodig hebben.
+  # holdings, fondsen, hoofdkantoren, verhuur van eigen vastgoed, overheid, huishoudens
+  nace: ["64.2", "64.3", "70.10", "68.20", "84", "97", "98", "99"]
+  naam_bevat: [holding, patrimonium, invest, participatie]
+  rechtsvorm_bevat: [mede-eigen, publiekrecht, OCMW, gemeente, provincie, politiezone, kerkfabriek,
+                     intercommunale, hulpverleningszone, VME]
+
+bewaren:
+  nieuwe_zaken_dagen: 365               # KBO-/Staatsblad-zaken zo lang bijhouden
+  google_niet_meer_gezien_dagen: 100    # Google-zaken die zo lang niet meer opdoken, verdwijnen

@@ -1,0 +1,5 @@
+requests>=2.31
+PyYAML>=6.0
+cryptography>=42
+beautifulsoup4>=4.12
+paramiko>=3.4

@@ -1,0 +1,9 @@
+# geheimen en tijdelijke bestanden blijven op je eigen toestel
+.env
+.cache/
+inbox/
+site_build/
+data/state.json
+__pycache__/
+*.pyc
+.DS_Store
