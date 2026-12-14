@@ -168,7 +168,7 @@ startte en hoe dicht ze bij je vertrekpunt ligt. Vanaf 70 is het een topkans.
 Alles staat in `config.yaml`. Op GitHub klik je op het bestand en dan op het potloodje.
 
 - **Gebied**: postcodes toevoegen of schrappen, vertrekpunt aanpassen.
-- **Zoektermen**: categorieën voor de gebiedsscan, in volgorde van belang.
+- **Zoektermen**: categorieën voor de gebiedsscan, in volgorde van belang. De volgorde mag je altijd aanpassen: de radar onthoudt per zoekterm en wijk wat al gescand is, dus er wordt niets overgeslagen of dubbel gedaan.
 - **Budget**: maandlimiet en hoeveel per scan.
 - **Uitsluiten**: activiteiten of woorden in de naam die je niet wil zien.
 - **Jij**: je naam, bedrijf en website voor de openingszin.

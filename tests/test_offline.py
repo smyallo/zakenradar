@@ -201,12 +201,29 @@ def run() -> None:
 
         # standaardlimieten: de gebiedsscan blijft binnen zijn deel en laat de reserve vrij
         dcfg = load_config(tmp)
-        fresh = {"leads": {}, "usage": {}, "google_scan": {"cursor": 0, "cycle": 1}}
+        fresh = {"leads": {}, "usage": {}, "google_scan": {"cursor": 7, "cycle": 1}}  # oude staat met positie
         fb = google.Budget(fresh, int(dcfg.google["maandlimiet"]), int(dcfg.google["max_per_scan"]))
-        pipeline.area_scan(fresh, FakePlaces(fb), dcfg, {k: 0 for k in ("google_bekeken", "met_website",
-                                                                        "zoekopdrachten", "nieuw_google")})
+        fp = FakePlaces(fb)
+        pipeline.area_scan(fresh, fp, dcfg, {k: 0 for k in ("google_bekeken", "met_website",
+                                                            "zoekopdrachten", "nieuw_google")})
         assert fb.run == int(dcfg.google["gebiedsscan_per_scan"]), fb.run
-        assert fresh["google_scan"]["cursor"] > 0
+        gs = fresh["google_scan"]
+        first_term = dcfg.search_terms[0][0]
+        assert "cursor" not in gs and gs["done"], gs
+        assert gs["done"][0] == pipeline.combo_key(first_term, dcfg.zones[0]), "nieuwe volgorde begint bovenaan"
+        assert fp.queries[0] == first_term and gs["next"], (fp.queries[:3], gs.get("next"))
+        # volgorde omgooien: wat al gedaan is, wordt niet opnieuw gezocht
+        done_before = set(gs["done"])
+        dcfg.search_terms = list(reversed(dcfg.search_terms))
+        fb_r = google.Budget({"usage": {}}, 900, 300)
+        fp_r = FakePlaces(fb_r)
+        pipeline.area_scan(fresh, fp_r, dcfg, {k: 0 for k in ("google_bekeken", "met_website",
+                                                              "zoekopdrachten", "nieuw_google")})
+        assert fp_r.queries[0] == dcfg.search_terms[0][0], fp_r.queries[:2]
+        assert done_before <= set(fresh["google_scan"]["done"]), "gedane zoekopdrachten mogen niet verdwijnen"
+        assert not ({q for q in fp_r.queries} & {k.split("|")[0] for k in done_before}), "geen dubbel werk"
+        dcfg = load_config(tmp)
+        print("✔ Voortgang per zoekterm en wijk: volgorde aanpassen slaat niets over en doet niets dubbel")
         fresh["usage"][today().strftime("%Y-%m")]["text_search"] = 640
         fb2 = google.Budget(fresh, 900, 300)
         pipeline.area_scan(fresh, FakePlaces(fb2), dcfg, {k: 0 for k in ("google_bekeken", "met_website",

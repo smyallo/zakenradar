@@ -839,7 +839,8 @@ function renderMore() {
   const m = S.meta, run = m.lastRun || {}, st = run.stats || {}, notes = run.notes || {}, b = m.budget || { used: 0, limit: 900 };
   const pct = Math.min(100, Math.round(100 * (b.used || 0) / Math.max(1, b.limit || 900)));
   const newTotal = (st.nieuw_kbo || 0) + (st.nieuw_staatsblad || 0) + (st.nieuw_google || 0);
-  const scanCycle = m.scan && m.scan.total ? `Gebiedsscan: ${m.scan.cursor} van ${m.scan.total} zoekopdrachten in ronde ${m.scan.cycle}.` : '';
+  const scanCycle = m.scan && m.scan.total ? `Gebiedsscan: ${m.scan.cursor} van ${m.scan.total} zoekopdrachten in ronde ${m.scan.cycle}.`
+    + (m.scan.next ? ` Volgende zoekterm: ${esc(m.scan.next)}.` : '') : '';
   const demoNote = DEMO ? '<p class="muted">In de demo staan scannen en synchroniseren uit. In jouw versie werken ze met je eigen GitHub.</p>' : '';
   $('#more').innerHTML = `
 <div class="panel"><h2>Laatste scan · ${fmtDate(m.runDate)}</h2>

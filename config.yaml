@@ -85,20 +85,23 @@ google:
     - {naam: "De Pinte, Latem en Nazareth", zuidwest: [50.940, 3.580], noordoost: [51.030, 3.660]}
     - {naam: "Evergem en Lovendegem", zuidwest: [51.090, 3.580], noordoost: [51.160, 3.720]}
     - {naam: "Nevele", zuidwest: [51.000, 3.500], noordoost: [51.070, 3.580]}
-  # Zoektermen per sector, in volgorde van belang. De scan werkt ze wijk per wijk af
-  # en gaat de volgende week verder waar hij gestopt is.
+  # Zoektermen per sector, in volgorde van belang: de scan werkt ze van boven naar onder af,
+  # telkens in alle wijken, en gaat de volgende week verder waar hij gestopt is.
+  # De volgorde mag je vrij aanpassen: de radar onthoudt per zoekterm en wijk wat al gedaan is.
+  # Als alles gedaan is, begint een nieuwe ronde bovenaan (zo vind je ook nieuwe zaken).
   zoektermen:
-    beauty: [kapsalon, barbershop, nagelstudio, schoonheidssalon, tattooshop, massagesalon]
-    horeca: [frituur, snackbar, pizzeria, broodjeszaak, bakkerij, koffiebar, restaurant, café, traiteur]
+    vastgoed: [immokantoor, vastgoedmakelaar]
+    horeca: [restaurant, café, frituur, snackbar, pizzeria, brasserie, eetcafé, broodjeszaak, koffiebar, bakkerij, traiteur, ijssalon]
     bouw: [aannemer, loodgieter, elektricien, dakwerker, schilder, tegelzetter, schrijnwerker, installateur zonnepanelen]
-    schoonmaak: [schoonmaakbedrijf, glazenwasser, tuinaannemer]
-    auto: [garage, carrosserie, bandencentrale, autowasstraat]
     retail: [nachtwinkel, slagerij, bloemenwinkel, kledingwinkel, gsm herstelling, fietsenwinkel, kleermaker, juwelier, dierenwinkel]
-    zorg: [kinesitherapeut, osteopaat, diëtist, podoloog, thuisverpleging, dierenarts]
+    auto: [garage, carrosserie, bandencentrale, autowasstraat]
     sport: [fitness, yogastudio, dansschool, personal trainer]
-    onderwijs: [rijschool, kinderopvang, bijles]
     events: [fotograaf, evenementenzaal]
-    diensten: [boekhouder, verzekeringsmakelaar, immokantoor, verhuisfirma]
+    schoonmaak: [schoonmaakbedrijf, glazenwasser, tuinaannemer]
+    zorg: [kinesitherapeut, osteopaat, diëtist, podoloog, thuisverpleging, dierenarts]
+    onderwijs: [rijschool, kinderopvang, bijles]
+    diensten: [boekhouder, verzekeringsmakelaar, verhuisfirma]
+    beauty: [kapsalon, barbershop, nagelstudio, schoonheidssalon, tattooshop, massagesalon]
 
 uitsluiten:
   # Activiteiten die (bijna) nooit een website nodig hebben.

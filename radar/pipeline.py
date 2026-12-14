@@ -152,8 +152,16 @@ def area_scan(state: dict, places: google.Places, cfg, stats: dict) -> None:
         return
     leads = state["leads"]
     area = set(cfg.postcodes)
-    gs = state.setdefault("google_scan", {"cursor": 0, "cycle": 1})
-    cursor = int(gs.get("cursor", 0)) % len(combos)
+    gs = state.setdefault("google_scan", {})
+    gs["cycle"] = int(gs.get("cycle", 1))
+    # Voortgang per zoekterm en wijk (niet per positie): zo mag de volgorde in config.yaml
+    # veranderen en mogen er zoektermen bijkomen zonder dat er iets overgeslagen wordt.
+    keys = [combo_key(term, zone) for term, _sector, zone in combos]
+    valid = set(keys)
+    done = {k for k in (gs.get("done") or []) if k in valid}
+    if len(done) >= len(keys):
+        done = set()
+        gs["cycle"] += 1
     index = {(l.get("google") or {}).get("placeId"): lid for lid, l in leads.items()
              if (l.get("google") or {}).get("placeId")}
     today_s = today().isoformat()
@@ -165,10 +173,12 @@ def area_scan(state: dict, places: google.Places, cfg, stats: dict) -> None:
         return (places.budget.run - first_call) < cap and \
             places.budget.used_month < places.budget.monthly_limit - reserve
 
-    handled = 0
     try:
-        while handled < len(combos) and allowed():
-            term, sector, zone = combos[cursor]
+        for key, (term, sector, zone) in zip(keys, combos):
+            if key in done:
+                continue
+            if not allowed():
+                break
             token = None
             for _ in range(int(cfg.google.get("max_paginas", 3))):
                 if not allowed():
@@ -179,15 +189,21 @@ def area_scan(state: dict, places: google.Places, cfg, stats: dict) -> None:
                     _handle_place(place, term, sector, zone, leads, index, area, cfg, stats, today_s)
                 if not token:
                     break
-            cursor = (cursor + 1) % len(combos)
-            handled += 1
+            done.add(key)
             stats["zoekopdrachten"] += 1
-            if cursor == 0:
-                gs["cycle"] = int(gs.get("cycle", 1)) + 1
     except google.BudgetExceeded:
         pass
-    gs["cursor"] = cursor
-    gs["total"] = len(combos)
+    if len(done) >= len(keys):  # ronde rond: de volgende scan begint weer bovenaan
+        done = set()
+        gs["cycle"] += 1
+    gs["done"] = [k for k in keys if k in done]
+    gs["total"] = len(keys)
+    gs["next"] = next((term for key, (term, _s, _z) in zip(keys, combos) if key not in done), None)
+    gs.pop("cursor", None)
+
+
+def combo_key(term: str, zone) -> str:
+    return f"{term}|{zone.name}"
 
 
 def _handle_place(place, term, sector, zone, leads, index, area, cfg, stats, today_s) -> None:

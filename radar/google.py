@@ -27,7 +27,8 @@ PLATFORM = ("business.site", "sites.google.com", "wixsite.com", "webnode.", "jim
             "square.site", "wordpress.com", "blogspot.", "planity.com", "treatwell.", "salonized.com",
             "optios", "booksy.com", "fresha.com", "calendly.com", "setmore.com", "simplybook", "zenchef",
             "takeaway.com", "ubereats.com", "deliveroo.", "thefork.", "tripadvisor.", "resengo",
-            "g.page", "google.com", "goo.gl", "maps.app.goo.gl", "2dehands.be", "marktplaats", "glovo")
+            "g.page", "google.com", "goo.gl", "maps.app.goo.gl", "2dehands.be", "marktplaats", "glovo",
+            "salonkee", "formitable", "immoweb.be", "zimmo.be", "immovlan.be", "realo.be")
 
 
 class BudgetExceeded(Exception):

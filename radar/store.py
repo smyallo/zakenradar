@@ -14,7 +14,7 @@ CRM_ENC = "data/crm.enc.json"
 
 
 def empty_state() -> dict:
-    return {"version": 1, "leads": {}, "geocache": {}, "usage": {}, "google_scan": {"cursor": 0, "cycle": 1},
+    return {"version": 1, "leads": {}, "geocache": {}, "usage": {}, "google_scan": {"done": [], "cycle": 1},
             "staatsblad": {"done": []}, "runs": []}
 
 
